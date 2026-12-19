@@ -83,6 +83,8 @@ export function createFirebaseGenerate(env: FirebaseEnv = import.meta.env): Gene
         systemInstruction: SYSTEM_INSTRUCTION,
         generationConfig: {
           responseMimeType: 'application/json',
+          // Deprecated for Gemini 3.x (ignored there) but still honoured by older models set via VITE_GEMINI_MODEL.
+          // eslint-disable-next-line @typescript-eslint/no-deprecated
           temperature: 0,
           responseSchema: Schema.object({
             properties: {
