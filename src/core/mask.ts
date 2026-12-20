@@ -1,8 +1,15 @@
 /** Matches a 12-digit number (Aadhaar) written plainly, with spaces or with dashes. */
 const TWELVE_DIGITS = /(?<!\d)(\d{4})[ -]?(\d{4})[ -]?(\d{4})(?!\d)/g;
 
-/** Masks any 12-digit number so only the last four digits are ever displayed: `XXXX XXXX 1234`. */
-export const maskAadhaar = (text: string): string => text.replace(TWELVE_DIGITS, 'XXXX XXXX $3');
+/** Matches a 16-digit Virtual ID (VID), plain, with spaces or with dashes. */
+const SIXTEEN_DIGITS = /(?<!\d)(\d{4})[ -]?(\d{4})[ -]?(\d{4})[ -]?(\d{4})(?!\d)/g;
+
+/**
+ * Masks any 16-digit VID (`XXXX XXXX XXXX 1234`) and any 12-digit number (`XXXX XXXX 1234`) so only the last four
+ * digits are ever displayed.
+ */
+export const maskAadhaar = (text: string): string =>
+  text.replace(SIXTEEN_DIGITS, 'XXXX XXXX XXXX $4').replace(TWELVE_DIGITS, 'XXXX XXXX $3');
 
 /** Masks every string inside a JSON-serialisable value. */
 export const maskDeep = <T>(value: T): T => JSON.parse(maskAadhaar(JSON.stringify(value))) as T;

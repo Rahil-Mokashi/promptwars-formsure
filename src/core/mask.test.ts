@@ -45,3 +45,11 @@ describe('describeError', () => {
     expect(describeError({})).toBe('Error');
   });
 });
+
+describe('maskAadhaar: 16-digit VID', () => {
+  it('masks a VID to its last four digits, spaced, dashed or plain', () => {
+    expect(maskAadhaar('9111 2222 3333 4444')).toBe('XXXX XXXX XXXX 4444');
+    expect(maskAadhaar('9111-2222-3333-4444')).toBe('XXXX XXXX XXXX 4444');
+    expect(maskAadhaar('9111222233334444')).toBe('XXXX XXXX XXXX 4444');
+  });
+});
