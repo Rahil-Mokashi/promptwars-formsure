@@ -18,7 +18,10 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "knip": "knip"
+    "knip": "knip",
+    "eval": "node eval/run.mjs",
+    "eval:dataset": "node eval/run.mjs --write-dataset",
+    "eval:live": "node eval/live.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

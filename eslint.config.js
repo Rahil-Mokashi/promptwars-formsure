@@ -44,6 +44,7 @@ export default tseslint.config(
       'playwright.config.ts',
       'eslint.config.js',
       'scripts/**/*.mjs',
+      'eval/**/*.mjs',
       'e2e/**/*.ts',
     ],
     extends: [...tseslint.configs.recommended],

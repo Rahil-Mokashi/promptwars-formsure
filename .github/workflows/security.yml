@@ -1,0 +1,83 @@
+name: Security
+
+# Scanners: gitleaks (secrets), Semgrep (SAST), Trivy (filesystem: vulnerable deps, secrets, misconfig), npm audit.
+# Blocking: gitleaks, Semgrep (ERROR severity), Trivy (HIGH/CRITICAL with a fix available).
+# Non-blocking (continue-on-error, results still visible in the log): npm audit for moderate and above, because
+# transitive advisories are noisy; the blocking `npm audit --audit-level=high` stays in ci.yml.
+# Action versions are pinned to release tags and kept fresh by Dependabot (github-actions). Pinning to full commit
+# SHAs is stricter and is listed as a manual follow-up in SECURITY.md.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * 1' # weekly, so new advisories surface without a code change
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan the history
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Semgrep (pinned)
+        run: python -m pip install --no-cache-dir semgrep==1.190.0 "setuptools<81"
+      - name: Semgrep scan (fails on ERROR findings)
+        run: |
+          semgrep scan --metrics=off --error --severity ERROR \
+            --config p/typescript --config p/react --config p/secrets --config p/owasp-top-ten \
+            --exclude node_modules --exclude dist --exclude coverage --exclude eval/out src e2e scripts eval
+
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          skip-dirs: node_modules,dist,coverage
+
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: npm audit (moderate and above; non-blocking, noisy by nature)
+        continue-on-error: true
+        run: npm audit --audit-level=moderate

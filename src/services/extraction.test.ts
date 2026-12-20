@@ -201,3 +201,15 @@ describe('extractDocument: 429 backoff', () => {
     expect(generate).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('redactRequest', () => {
+  const vid = '9111222233334444';
+  it('redacts identifiers in a text payload and leaves binary payloads alone', async () => {
+    const { redactRequest } = await import('./extraction');
+    const text = redactRequest({ mimeType: 'text/plain', data: btoa(`name x, id ${vid}`), prompt: 'p' });
+    expect(atob(text.data)).toBe('name x, id XXXX XXXX XXXX 4444');
+    const bin = redactRequest({ mimeType: 'image/png', data: 'AAAA', prompt: `p ${vid}` });
+    expect(bin.data).toBe('AAAA');
+    expect(bin.prompt).toBe('p XXXX XXXX XXXX 4444');
+  });
+});

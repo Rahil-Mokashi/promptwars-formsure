@@ -3,6 +3,7 @@ import { ExtractionError, RateLimitError } from '../core/errors';
 import { extractedSchema } from '../core/extractSchema';
 import { validateUpload } from '../core/fileValidation';
 import { describeError, maskAadhaar, maskDeep } from '../core/mask';
+import { redactText } from '../core/redact';
 import type { ExtractedDocument } from '../core/types';
 import { EXTRACTION_PROMPT } from './prompt';
 import { sleep as realSleep } from './sleep';
@@ -102,10 +103,26 @@ function classify(err: unknown, file: File, retries: Retries): Decision {
   return { action: 'fail', error: unreadable(file) };
 }
 
+/** MIME types whose bytes are readable text, so text-level redaction can run on them before they leave the browser. */
+const isTextMime = (mime: string): boolean => /^text\/|\/json$/.test(mime);
+
+/**
+ * Redacts Aadhaar numbers and VIDs from every TEXT part of a request: the prompt, and the payload when it is a text
+ * file. Images and PDFs are binary and are NOT redacted here (that needs OCR; see SECURITY.md), so they pass through.
+ */
+export function redactRequest(req: GenerateRequest): GenerateRequest {
+  const prompt = redactText(req.prompt).text;
+  if (!isTextMime(req.mimeType)) return { ...req, prompt };
+  const decoded = new TextDecoder().decode(Uint8Array.from(atob(req.data), (c) => c.charCodeAt(0)));
+  const clean = redactText(decoded).text;
+  const data = btoa(Array.from(new TextEncoder().encode(clean), (b) => String.fromCharCode(b)).join(''));
+  return { ...req, prompt, data };
+}
+
 /** One model call, after the rate limiter has agreed to it. */
 async function callModel(generate: Generate, file: File, data: string, options: ExtractOptions): Promise<string> {
   await options.beforeRequest?.();
-  return generate({ mimeType: file.type, data, prompt: EXTRACTION_PROMPT });
+  return generate(redactRequest({ mimeType: file.type, data, prompt: EXTRACTION_PROMPT }));
 }
 
 /** The result of one attempt: the model's text, or what to do before trying again. */
