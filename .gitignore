@@ -10,3 +10,4 @@ firebase-debug.log
 *.log
 test-results
 playwright-report
+eval/out

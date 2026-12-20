@@ -44,6 +44,7 @@ jobs:
           name: coverage
           path: coverage/
       - run: npm run build
+      - run: npm run eval # offline synthetic harness; mock extractor, not Gemini
 
   e2e:
     runs-on: ubuntu-latest

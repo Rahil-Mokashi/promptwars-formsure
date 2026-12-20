@@ -79,7 +79,7 @@ export interface RedactOptions {
 
 const DEVANAGARI_ZERO = 0x0966;
 const DIGIT = '[0-9\\u0966-\\u096F]';
-const SEP = '[ \\-\\u00A0]?';
+const SEP = '[\\s\\-]{0,2}';
 const group = `(${DIGIT}{4})`;
 const VID_RE = new RegExp(`(?<!${DIGIT})${group}${SEP}${group}${SEP}${group}${SEP}${group}(?!${DIGIT})`, 'g');
 const AADHAAR_RE = new RegExp(`(?<!${DIGIT})${group}${SEP}${group}${SEP}${group}(?!${DIGIT})`, 'g');
