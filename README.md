@@ -275,7 +275,7 @@ npx firebase-tools login
 npx firebase-tools deploy --only hosting     # predeploy runs npm run build
 ```
 
-The build tooling in this repository never deployed the site; the live link above works once you deploy.
+The site is deployed to Firebase Hosting under project `formsure-de6fa`; the commands above redeploy it.
 
 ## AI tools used and how I prompted
 
