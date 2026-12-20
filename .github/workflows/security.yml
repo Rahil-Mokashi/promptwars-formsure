@@ -44,7 +44,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Semgrep (pinned)
-        run: python -m pip install --no-cache-dir semgrep==1.97.0
+        run: python -m pip install --no-cache-dir semgrep==1.190.0 "setuptools<81"
       - name: Semgrep scan (fails on ERROR findings)
         run: |
           semgrep scan --metrics=off --error --severity ERROR \
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .

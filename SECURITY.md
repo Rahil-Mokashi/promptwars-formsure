@@ -36,12 +36,12 @@ Report it privately through a [GitHub security advisory](https://github.com/Rahi
 
 `.github/workflows/security.yml` runs on pull requests, pushes to `main`, weekly, and on demand, with `contents: read` only:
 
-| Tool                                                | Blocks the build?                             | Notes                                                                         |
-| --------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
-| gitleaks                                            | Yes                                           | Full history                                                                  |
-| Semgrep 1.97.0 (rulesets from the Semgrep registry) | Yes, for ERROR severity                       | Rulesets are fetched at run time, so results can change without a code change |
-| Trivy (filesystem)                                  | Yes, for HIGH / CRITICAL with a fix available | Vulnerabilities, secrets, misconfiguration                                    |
-| `npm audit` (moderate and above)                    | **No** (`continue-on-error`): noisy by nature | The blocking check is `npm audit --audit-level=high` in `ci.yml`              |
+| Tool                                                 | Blocks the build?                             | Notes                                                                         |
+| ---------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| gitleaks                                             | Yes                                           | Full history                                                                  |
+| Semgrep 1.190.0 (rulesets from the Semgrep registry) | Yes, for ERROR severity                       | Rulesets are fetched at run time, so results can change without a code change |
+| Trivy (filesystem)                                   | Yes, for HIGH / CRITICAL with a fix available | Vulnerabilities, secrets, misconfiguration                                    |
+| `npm audit` (moderate and above)                     | **No** (`continue-on-error`): noisy by nature | The blocking check is `npm audit --audit-level=high` in `ci.yml`              |
 
 Action versions are pinned to release tags and updated by Dependabot. **Tags can be moved by their owners; pinning to full commit SHAs is stricter and has not been done.**
 
