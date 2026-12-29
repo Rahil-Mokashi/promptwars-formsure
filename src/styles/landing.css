@@ -1,0 +1,256 @@
+/* Landing screen: hero, document stack, stats. */
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 48px;
+  align-items: center;
+  padding-top: 72px;
+  padding-bottom: 80px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.how {
+  list-style: none;
+  padding: 0;
+  margin: 40px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.how li {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.hownum {
+  display: block;
+  font-size: 12px;
+  color: var(--indigo);
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.trust {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 22px 0 0;
+}
+.stack {
+  position: relative;
+  height: 460px;
+  max-width: 520px;
+  width: 100%;
+  justify-self: center;
+}
+.doc {
+  position: absolute;
+  width: 300px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 50px rgba(14, 21, 37, 0.1);
+}
+.doc-back {
+  top: 30px;
+  left: 6%;
+  transform: rotate(-8deg);
+  opacity: 0.75;
+}
+.doc-mid {
+  top: 54px;
+  right: 4%;
+  transform: rotate(6deg);
+  opacity: 0.9;
+}
+.doc-front {
+  top: 110px;
+  left: 18%;
+  width: 320px;
+}
+
+.docbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.docsample {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.doctitle {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+.docline {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line-soft);
+  margin: 0 0 9px;
+}
+.w80 {
+  width: 80%;
+}
+.w60 {
+  width: 60%;
+}
+.w90 {
+  width: 90%;
+}
+.w40 {
+  width: 40%;
+}
+.docfield {
+  font-size: 14px;
+  margin: 12px 0 0;
+  color: var(--ink);
+}
+.hl {
+  background: var(--amber-wash);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.flag {
+  position: relative;
+  height: 34px;
+  margin-top: 18px;
+}
+.flag span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.flag-bad {
+  background: var(--red-wash);
+  color: var(--red);
+}
+.flag-good {
+  background: var(--green-wash);
+  color: var(--green);
+}
+.chipfloat {
+  position: absolute;
+  right: 0;
+  bottom: 34px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 16px 40px rgba(14, 21, 37, 0.25);
+}
+.chipfloat small {
+  display: block;
+  color: var(--indigo-light);
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.page {
+  padding-top: 48px;
+  padding-bottom: 72px;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+/* The decorative glow is wider than a phone screen: clip it so the page never scrolls sideways. */
+.fs {
+  overflow-x: clip;
+}
+.aurora {
+  position: absolute;
+  inset: -40px -10% auto -10%;
+  height: 560px;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  filter: blur(70px);
+  opacity: 0.55;
+}
+.aurora i {
+  position: absolute;
+  border-radius: 50%;
+  display: block;
+}
+.aurora .a1 {
+  width: 420px;
+  height: 420px;
+  left: 6%;
+  top: 30px;
+  background: var(--indigo-light);
+}
+.aurora .a2 {
+  width: 360px;
+  height: 360px;
+  right: 8%;
+  top: 0;
+  background: var(--green-light);
+}
+.aurora .a3 {
+  width: 300px;
+  height: 300px;
+  left: 42%;
+  top: 180px;
+  background: var(--amber-line);
+}
+.statstrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.statstrip li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.statstrip li + li::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  margin-right: 14px;
+}
+.stack {
+  perspective: 900px;
+}
+.doc {
+  will-change: transform;
+}

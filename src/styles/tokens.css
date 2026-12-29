@@ -1,0 +1,36 @@
+/* Every colour of the design. Paper cards on a cool page, indigo for action, amber to check, red to fix, green when done. */
+
+:root {
+  --muted: #5b6478;
+  --ink: #0e1525;
+  --indigo: #4338ca;
+  --line: #e4e7ef;
+  --indigo-wash: #eef0ff;
+  --indigo-deep: #3730a3;
+  --ink-soft: #3f4759;
+  --green: #047857;
+  --indigo-light: #a5b4fc;
+  --page: #f6f7fb;
+  --line-soft: #eef0f5;
+  --green-wash: #d1fae5;
+  --line-strong: #b9bfd0;
+  --amber-wash: #fef3c7;
+  --red: #be123c;
+  --amber: #92400e;
+  --line-mid: #d7dbe6;
+  --red-wash: #ffe4e6;
+  --grey-wash: #f1f2f6;
+  --red-tint: #fff1f2;
+  --red-deep: #9f1239;
+  --amber-line: #fde68a;
+  --grey-light: #c7ccda;
+  --green-light: #6ee7b7;
+  --green-line: #a7f3d0;
+  --amber-tint: #fffbeb;
+  --red-line: #fecdd3;
+  --green-tint: #ecfdf5;
+  --indigo-ink: #1e1b4b;
+  --amber-strong: #d97706;
+  --amber-ink: #78350f;
+  --paper: #fff;
+}

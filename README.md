@@ -146,7 +146,7 @@ src/services/
   uploadPipeline.ts   validation, EXIF stripping and downscaling before upload
   types.ts            shared types
 src/screens/        Landing, Scheme, Upload, Audit, Report, Ready (+ Modal, Ring, Confetti)
-src/                App, glue (api.ts), ErrorBoundary, Framer Motion helpers, styles.css
+src/                App, glue (api.ts), ErrorBoundary, Framer Motion helpers, styles/ (one CSS file per part of the app)
 public/             favicon, apple-touch icon, web manifest
 firebase.json       Hosting: public = dist, SPA rewrite, security headers
 ```

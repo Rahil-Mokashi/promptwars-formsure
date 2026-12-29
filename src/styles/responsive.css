@@ -1,0 +1,116 @@
+/* Tablet and phone layouts. Loaded after every screen. */
+
+@media (max-width: 700px) {
+  .how {
+    grid-template-columns: 1fr;
+  }
+  .issues {
+    grid-column: auto;
+  }
+  .stack {
+    height: 420px;
+  }
+  .doc {
+    width: 250px;
+  }
+  .doc-front {
+    width: 270px;
+    left: 8%;
+  }
+}
+
+@media (max-width: 640px) {
+  .topin {
+    flex-wrap: nowrap;
+    min-height: 56px;
+    gap: 8px;
+  }
+  .steplabel {
+    display: none;
+  }
+  .step {
+    padding: 4px;
+  }
+  .steps {
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+  .lang {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+  .langs {
+    padding: 3px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .wrap {
+    padding: 0 16px;
+  }
+}
+@media (max-width: 440px) {
+  .brandname {
+    display: none;
+  }
+}
+
+/* The name map as a stack of rows: the document on top, the name parts below it, then the other two fields. */
+@media (max-width: 700px) {
+  .nmtable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .nmtable,
+  .nmtable tbody {
+    display: block;
+  }
+  .nm-row {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    padding: 12px 0 12px 32px;
+  }
+  .nm-row + .nm-row {
+    border-top: 1px solid var(--line-soft);
+  }
+  .nmtable tbody th {
+    position: static;
+    flex: 1 0 100%;
+    padding: 0;
+  }
+  .nmtable tbody th::after {
+    display: none;
+  }
+  .nm-row:first-child th::before {
+    top: 24px;
+  }
+  .nmdoc::before {
+    top: 16px;
+  }
+  .nmtable td {
+    padding: 0;
+    border: 0;
+  }
+  .nmpart {
+    font-size: 17px;
+  }
+  .nmfield::before {
+    content: attr(data-label) ': ';
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .nmfield {
+    font-size: 13px;
+  }
+  .nmpart + .nmfield:not(.nmempty) {
+    flex-basis: 100%;
+  }
+  .nmempty {
+    display: none;
+  }
+}

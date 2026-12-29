@@ -1,0 +1,186 @@
+/* Scheme picker, application form and upload slots. */
+
+.schemes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+.scheme {
+  text-align: left;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scheme:hover {
+  transform: translateY(-2px);
+}
+.scheme.sel {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 4px var(--indigo-wash);
+}
+.scheme.off {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.scheme.off:hover {
+  transform: none;
+}
+.sname {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sportal {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pill {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-top: auto;
+}
+.pill-on {
+  background: var(--indigo-wash);
+  color: var(--indigo-deep);
+}
+.pill-off {
+  background: var(--grey-wash);
+  color: var(--muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.field select,
+.field input {
+  height: 46px;
+  border: 1px solid var(--line-mid);
+  border-radius: 12px;
+  padding: 0 14px;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--paper);
+}
+.panel {
+  padding: 24px;
+}
+.ptitle {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+.pdesc {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.doclist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.doclist li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.doclist .mr {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.dicon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--indigo-wash);
+  color: var(--indigo);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+.slot {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.slottop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.slotname {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--page);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 12px;
+}
+.ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-weight: 700;
+  font-size: 12px;
+}

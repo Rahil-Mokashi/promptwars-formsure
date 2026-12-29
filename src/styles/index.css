@@ -1,0 +1,13 @@
+/*
+ * FormSure styles: plain CSS, no framework, one file per part of the app. Animation is done in Framer Motion, so
+ * `prefers-reduced-motion` only has to switch off the few CSS transitions that remain (print.css).
+ */
+@import './tokens.css';
+@import './base.css';
+@import './landing.css';
+@import './forms.css';
+@import './audit.css';
+@import './report.css';
+@import './dialogs.css';
+@import './responsive.css';
+@import './print.css';

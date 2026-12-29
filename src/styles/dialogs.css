@@ -1,0 +1,132 @@
+/* Dialogs, confetti and the error page. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(14, 21, 37, 0.5);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+.modal {
+  background: var(--paper);
+  border-radius: 18px;
+  max-width: 880px;
+  width: 100%;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 26px;
+  box-shadow: 0 30px 80px rgba(14, 21, 37, 0.35);
+  box-sizing: border-box;
+}
+.modalhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.modalhead h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.tablewrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.packtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.packtable th {
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--page);
+  padding: 10px 12px;
+}
+.packtable td {
+  padding: 12px;
+  border-top: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+.tag-ai {
+  background: var(--indigo-wash);
+  color: var(--indigo-deep);
+}
+.tag-code {
+  background: var(--grey-wash);
+  color: var(--ink-soft);
+}
+.tag-ok {
+  background: var(--green-wash);
+  color: var(--green);
+}
+.tag-no {
+  background: var(--amber-wash);
+  color: var(--amber);
+}
+.checklist {
+  color: var(--ink);
+}
+.checklist h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.checklist ul {
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+}
+.checklist li {
+  display: flex;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.checklist .box {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  flex: none;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+.errbox {
+  max-width: 560px;
+  margin: 80px auto;
+  padding: 32px;
+  text-align: center;
+}
