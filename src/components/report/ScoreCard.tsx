@@ -36,7 +36,7 @@ export function ScoreCard({ report }: { report: AuditReport }) {
       {notEvaluated.length > 0 && (
         <div className="skipnote">
           <b>
-            Not evaluated ({notEvaluated.length}): {notEvaluated.map((c) => c.label.toLowerCase()).join('; ')}.
+            Not evaluated ({notEvaluated.length}): {notEvaluated.map((c) => c.label.en.toLowerCase()).join('; ')}.
           </b>{' '}
           Their sources conflict or they do not apply to this application, so FormSure does not apply them. They do not
           count towards the score.

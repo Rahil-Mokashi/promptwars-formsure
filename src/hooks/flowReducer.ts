@@ -1,4 +1,5 @@
 import { assertNever } from '../core/assertNever';
+import { academicYearOn, istDate } from '../core/dates';
 import { omit } from '../core/object';
 import type { ApplicationForm, AuditReport, Lang, SampleResponse, SlotId } from '../core/types';
 
@@ -13,7 +14,7 @@ export const EMPTY_FORM: ApplicationForm = {
   fullName: '',
   dateOfBirth: '',
   category: 'OBC',
-  academicYear: '2025-26',
+  academicYear: academicYearOn(istDate(new Date())),
   applicationType: 'Fresh',
 };
 

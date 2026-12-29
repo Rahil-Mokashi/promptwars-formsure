@@ -89,7 +89,7 @@ export function Landing({ error, onSample, onStart }: LandingProps) {
         </ol>
         <p className="trust">
           <LockIcon size={16} />
-          Nothing is stored. Every rule links to its official source.
+          FormSure stores nothing. Every rule links to the source it came from.
         </p>
       </m.div>
       <HeroArt reduce={reduce} />

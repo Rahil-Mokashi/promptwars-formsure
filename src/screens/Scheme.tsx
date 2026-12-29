@@ -3,6 +3,7 @@ import { ArrowIcon } from '../components/icons';
 import { ApplicationDetails } from '../components/scheme/ApplicationDetails';
 import { PackDialog } from '../components/scheme/PackDialog';
 import { RequiredDocs } from '../components/scheme/RequiredDocs';
+import { YearNotice } from '../components/YearNotice';
 import { SchemeCards } from '../components/scheme/SchemeCards';
 import type { ApplicationForm, Lang, SchemePack } from '../core/types';
 
@@ -41,6 +42,7 @@ export function Scheme({ pack, packs, sampleMode, onSelectPack, lang, form, onFo
           setPackOpen(true);
         }}
       />
+      <YearNotice formYear={form.academicYear} evidenceYear={pack.academicYear} />
       <div className="grid2">
         <ApplicationDetails pack={pack} form={form} onForm={onForm} />
         <RequiredDocs pack={pack} lang={lang} />

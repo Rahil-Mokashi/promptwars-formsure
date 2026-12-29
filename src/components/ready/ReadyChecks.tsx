@@ -20,7 +20,7 @@ export function ReadyChecks({ checks, reduce }: { checks: readonly Check[]; redu
             </span>
           )}
           <span>
-            {c.label}
+            {c.label.en}
             {c.advisory && <span className="ctag">Advisory</span>}
             <span className="sr-only">{c.status === 'pass' ? ' Passed.' : ' Not evaluated.'}</span>
           </span>

@@ -1,5 +1,5 @@
 import { SOURCE_KIND_LABEL } from './copy';
-import { isEvaluable, type Pack } from './schema';
+import { ruleMode, type Pack, type Rule } from './schema';
 
 /** A test that covers a rule: the file under `src/` and a distinctive part of the test's title. */
 interface RuleTest {
@@ -27,10 +27,12 @@ export const RULE_DOCS: Readonly<Record<string, RuleDoc>> = {
     ],
   },
   'income-financial-year': {
-    description: 'The income certificate was issued in the current Indian financial year (1 April to 31 March, IST).',
+    description:
+      'The income certificate was issued in the current Indian financial year (1 April to 31 March, IST). For an application year after the evidence year, an earlier certificate gets neutral advice to confirm with the college.',
     tests: [
       { file: 'core/engine.test.ts', title: 'certificate issued 31 March fails on 1 April, passes on 31 March' },
       { file: 'core/engine.test.ts', title: 'uses India time: 20:00 UTC on 31 March is already 1 April in IST' },
+      { file: 'core/engine.test.ts', title: '2026-27 Renewal: neutral advice to confirm with the college' },
     ],
   },
   'income-ncl': {
@@ -74,50 +76,65 @@ export const RULE_DOCS: Readonly<Record<string, RuleDoc>> = {
 
 const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
-/**
- * Renders RULES.md from the scheme pack, so every quote, URL, status and date in the register is the one the engine uses.
- * `npm run rules:register` rewrites the file; a test fails if it is out of date.
- */
-export function renderRegister(pack: Pack): string {
-  const lines: string[] = [
-    '# Rules register',
-    '',
-    `Generated from \`src/core/schemes/${pack.id}.${pack.academicYear}.json\` (pack version ${pack.version}). Do not edit by hand: run \`npm run rules:register\`. A test fails if this file is out of date.`,
-    '',
-    '## How rules are trusted',
-    '',
-    '- **Source kinds:** `official` (a government page), `college-notice` (a notice published by a college) and `secondary` (guides and news).',
-    '- **Status:** `verified` (backed by an official source or a college notice), `pending` (secondary sources only) and `conflicting` (sources disagree).',
-    '- **Only rules that are `verified` with at least one `official` or `college-notice` source are applied.** `pending` and `conflicting` rules are reported as *not evaluated*, never as a pass or a fail.',
-    `- **Evidence year:** the quotes below come from notices for academic year ${pack.academicYear}. Whether the same rule holds for another year is not verified.`,
-    '- Quotes are verbatim from the sources, read on the "last checked" date. The college-notice PDFs were read as text with `pdftotext`; the official page and the guides were read through a web fetch tool, so re-check a quote against the live page before relying on it.',
-    '',
-    '## Summary',
-    '',
-    '| Rule id | Description | Applied | Status | Source (kind) | Evidence year | Version | Last checked | Tests |',
-    '|---|---|---|---|---|---|---|---|---|',
-  ];
+const INTRO: readonly string[] = [
+  '# Rules register',
+  '',
+  'Generated from the scheme packs in `src/core/schemes/`. Do not edit by hand: run `npm run rules:register`. A test fails if this file is out of date.',
+  '',
+  '## How rules are trusted',
+  '',
+  '- **Source kinds:** `official` (a government page), `college-notice` (a notice published by a college) and `secondary` (guides and news).',
+  '- **Status:** `verified` (backed by an official source or a college notice), `pending` (no source strong enough yet) and `conflicting` (sources disagree).',
+  '- **Scored:** a `verified` rule with at least one `official` or `college-notice` source. Only these change the readiness score.',
+  '- **Advisory:** a `pending` rule, or a `conflicting` rule whose sources disagree on details. It runs and its result is shown as a warning to check by hand, but it never changes the score.',
+  '- **Skipped:** a `conflicting` limit, such as a maximum income. It is not run, because the limit itself is unknown.',
+  '- **Evidence year:** each quote comes from the academic year named for its pack. Whether the same rule holds for another year is not verified, and the app says so when the application is for a later year.',
+  '- **Reported, not confirmed:** something FormSure has been told about but has not checked in the original text. It is never quoted and never decides a result; it only makes the advice more careful.',
+  '- Quotes are verbatim from the sources, read on the "last checked" date. The college-notice PDFs were read as text with `pdftotext`; the official page and the guides were read through a web fetch tool, so re-check a quote against the live page before relying on it.',
+];
 
-  for (const rule of pack.rules) {
-    const doc = RULE_DOCS[rule.id];
-    const tests = (doc?.tests ?? []).map((t) => `\`${t.file}\` “${t.title}”`).join('<br>');
-    lines.push(
-      `| \`${rule.id}\` | ${cell(doc?.description ?? rule.label)} | ${isEvaluable(rule) ? 'yes' : 'no'} | ${rule.status} | [${cell(rule.source.label)}](${rule.source.url}) (${rule.source.kind}) | ${pack.academicYear} | ${rule.version} | ${rule.lastChecked} | ${cell(tests)} |`,
-    );
-  }
-
-  lines.push('', '## Evidence', '');
-  for (const rule of pack.rules) {
-    lines.push(
-      `### \`${rule.id}\` — ${rule.label}`,
-      '',
-      `Status: **${rule.status}**. ${isEvaluable(rule) ? 'Applied.' : 'Not evaluated.'} Last checked ${rule.lastChecked}.`,
-      '',
-    );
-    for (const e of rule.evidence) {
-      lines.push(`- **${SOURCE_KIND_LABEL[e.kind]}**, [${e.label}](${e.url}): “${e.quote}”`);
-    }
-    lines.push('');
-  }
-  return `${lines.join('\n').trimEnd()}\n`;
+/** One row of a pack's summary table. */
+function summaryRow(rule: Rule, pack: Pack): string {
+  const doc = RULE_DOCS[rule.id];
+  const tests = (doc?.tests ?? []).map((t) => `\`${t.file}\` “${t.title}”`).join('<br>');
+  return `| \`${rule.id}\` | ${cell(doc?.description ?? rule.label.en)} | ${ruleMode(rule)} | ${rule.status} | [${cell(rule.source.label)}](${rule.source.url}) (${rule.source.kind}) | ${pack.academicYear} | ${rule.version} | ${rule.lastChecked} | ${cell(tests)} |`;
 }
+
+/** The evidence of one rule, with anything reported but not confirmed listed apart from it. */
+function evidenceSection(rule: Rule): string[] {
+  const reports = rule.unconfirmed ?? [];
+  return [
+    `#### \`${rule.id}\`: ${rule.label.en}`,
+    '',
+    `Status: **${rule.status}**, ${ruleMode(rule)}. Last checked ${rule.lastChecked}.`,
+    '',
+    ...rule.evidence.map((e) => `- **${SOURCE_KIND_LABEL[e.kind]}**, [${e.label}](${e.url}): “${e.quote}”`),
+    ...(reports.length > 0 ? ['', 'Reported, not confirmed:', ''] : []),
+    ...reports.map((r) => `- ${r.claim} [${r.label}](${r.url}). ${r.note} Recorded ${r.recorded}.`),
+    '',
+  ];
+}
+
+/** Everything about one pack. */
+const packSection = (pack: Pack): string[] => [
+  `## ${pack.name}`,
+  '',
+  `Pack file \`src/core/schemes/${pack.id}.${pack.academicYear}.json\`, version ${pack.version}, evidence from academic year ${pack.academicYear}.`,
+  '',
+  '### Summary',
+  '',
+  '| Rule id | Description | Treatment | Status | Source (kind) | Evidence year | Version | Last checked | Tests |',
+  '|---|---|---|---|---|---|---|---|---|',
+  ...pack.rules.map((rule) => summaryRow(rule, pack)),
+  '',
+  '### Evidence',
+  '',
+  ...pack.rules.flatMap(evidenceSection),
+];
+
+/**
+ * Renders RULES.md from the scheme packs, so every quote, URL, status and date in the register is the one the engine
+ * uses. `npm run rules:register` rewrites the file; a test fails if it is out of date.
+ */
+export const renderRegister = (packs: readonly Pack[]): string =>
+  `${[...INTRO, '', ...packs.flatMap(packSection)].join('\n').trimEnd()}\n`;

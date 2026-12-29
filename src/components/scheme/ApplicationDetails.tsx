@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
+import { academicYearOn, academicYears, istDate } from '../../core/dates';
 import { APPLICATION_TYPES } from '../../core/formSchema';
 import type { ApplicationForm, SchemePack } from '../../core/types';
-
-const KNOWN_YEARS = ['2025-26', '2026-27'] as const;
+import { useText } from '../../hooks/useText';
 
 /** Props of {@link ApplicationDetails}. */
 export interface ApplicationDetailsProps {
@@ -13,10 +13,11 @@ export interface ApplicationDetailsProps {
 
 /** The category, academic year and application type pickers. */
 export function ApplicationDetails({ pack, form, onForm }: ApplicationDetailsProps) {
-  const years = useMemo(
-    () => Array.from(new Set([form.academicYear, ...KNOWN_YEARS].filter(Boolean))),
-    [form.academicYear],
-  );
+  const t = useText().year;
+  const years = useMemo(() => {
+    const offered = academicYears(pack.academicYear, academicYearOn(istDate(new Date())));
+    return Array.from(new Set([...offered, form.academicYear])).sort();
+  }, [form.academicYear, pack.academicYear]);
   const set = (key: keyof ApplicationForm) => (e: { target: { value: string } }) => {
     onForm({ ...form, [key]: e.target.value });
   };
@@ -43,7 +44,7 @@ export function ApplicationDetails({ pack, form, onForm }: ApplicationDetailsPro
           ))}
         </select>
         <small className="slotnote" style={{ display: 'block', marginTop: 4 }}>
-          Evidence and rules are verified for AY {pack.academicYear}.
+          {t.evidenceYear(pack.academicYear)}
         </small>
       </div>
       <div className="field">

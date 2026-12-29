@@ -36,8 +36,9 @@ describe('scheme pack dialog', () => {
     const dialog = await screen.findByRole('dialog', { name: /how a scheme pack works/i });
     const rows = within(dialog).getAllByRole('row');
     expect(rows).toHaveLength(9); // header + 8 rules
-    expect(within(dialog).getAllByText(/Not evaluated \(/)).toHaveLength(6);
-    expect(within(dialog).getAllByText('Verified, applied')).toHaveLength(2);
+    expect(within(dialog).getAllByText(/^Advisory, not scored \(/)).toHaveLength(5);
+    expect(within(dialog).getAllByText('Skipped (conflicting)')).toHaveLength(1);
+    expect(within(dialog).getAllByText('Verified, scored')).toHaveLength(2);
     expect(within(dialog).getAllByText('College notice').length).toBeGreaterThan(0);
     expect(within(dialog).getAllByText('Secondary source').length).toBeGreaterThan(0);
     expect(within(dialog).getAllByText('AI reads, code decides').length).toBe(3);

@@ -3,24 +3,38 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { RULE_DOCS, renderRegister } from './register';
-import { ALL_PACKS, isEvaluable, mahadbtPack, packSchema } from './schema';
+import { ALL_PACKS, isEvaluable, mahadbtPack, packSchema, ruleMode } from './schema';
 
 const ROOT = resolve(__dirname, '../..');
 const read = (path: string): string => readFileSync(resolve(ROOT, path), 'utf8');
 
-describe('RULES.md is generated from the pack and in sync with it', () => {
+describe('RULES.md is generated from the packs and in sync with them', () => {
   it('matches the generated register (run `npm run rules:register` to update)', () => {
-    const generated = renderRegister(mahadbtPack);
+    const generated = renderRegister(ALL_PACKS);
     if (process.env.UPDATE_RULES_REGISTER === '1') writeFileSync(resolve(ROOT, 'RULES.md'), generated);
     expect(read('RULES.md')).toBe(generated);
   });
 
   it('lists every rule exactly once, with its status and every evidence quote verbatim', () => {
     const md = read('RULES.md');
-    for (const rule of mahadbtPack.rules) {
-      expect(md.split(`| \`${rule.id}\` |`).length - 1, rule.id).toBe(1);
-      expect(md).toContain(`Status: **${rule.status}**`);
-      for (const e of rule.evidence) expect(md).toContain(`“${e.quote}”`);
+    for (const pack of ALL_PACKS) {
+      const section = md.split(/^## /m).find((part) => part.startsWith(pack.name)) ?? '';
+      for (const rule of pack.rules) {
+        expect(section.split(`| \`${rule.id}\` |`).length - 1, rule.id).toBe(1);
+        expect(section).toContain(`Status: **${rule.status}**, ${ruleMode(rule)}.`);
+        for (const e of rule.evidence) expect(section).toContain(`“${e.quote}”`);
+      }
+    }
+  });
+
+  it('describes advisories as they behave, and lists unconfirmed reports without quoting them', () => {
+    const md = read('RULES.md');
+    expect(md).toMatch(/\*\*Advisory:\*\*.*It runs and its result is shown/);
+    const reports = ALL_PACKS.flatMap((p) => p.rules).flatMap((r) => r.unconfirmed ?? []);
+    expect(reports.length).toBeGreaterThan(0);
+    for (const r of reports) {
+      expect(md).toContain(r.claim);
+      expect(r.claim).not.toMatch(/[“”"]/);
     }
   });
 

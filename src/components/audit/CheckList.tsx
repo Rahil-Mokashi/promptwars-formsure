@@ -92,7 +92,7 @@ export function CheckList({ report, step, progress, reduce }: CheckListProps) {
               <StatusIcon state={state} reduce={reduce} />
               <div>
                 <div className="clabel">
-                  {c.label}
+                  {c.label.en}
                   {c.usesAi && <span className="ctag">AI</span>}
                   {c.advisory && <span className="ctag">Advisory</span>}
                   <span className="sr-only">{SPOKEN[state]}</span>

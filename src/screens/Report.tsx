@@ -2,17 +2,19 @@ import { useMemo, useState } from 'react';
 import { IssueCard } from '../components/report/IssueCard';
 import { PassedChecks } from '../components/report/PassedChecks';
 import { ScoreCard } from '../components/report/ScoreCard';
+import { YearNotice } from '../components/YearNotice';
 import { RefreshIcon } from '../components/icons';
 import { LANGS } from '../components/Header';
 import { PRECHECK_DISCLAIMER, precheckSummary } from '../core/copy';
 import { previewFor } from '../core/preview';
-import type { AuditReport, DocumentsBySlot, Lang, SchemePack } from '../core/types';
+import type { ApplicationForm, AuditReport, DocumentsBySlot, Lang, SchemePack } from '../core/types';
 import { useReduce } from '../hooks/useMotion';
 
 /** Props of {@link Report}. */
 export interface ReportProps {
   pack: SchemePack;
   docs: DocumentsBySlot;
+  form: ApplicationForm;
   report: AuditReport;
   lang: Lang;
   /** Sample mode can re-check with the fixed documents; live mode goes back to upload. */
@@ -22,7 +24,7 @@ export interface ReportProps {
 }
 
 /** Fifth screen: the score, every issue with evidence, why and the fix in the chosen language, and the passed checks. */
-export function Report({ pack, docs, report, lang, canRecheck, onReupload, onRecheck }: ReportProps) {
+export function Report({ pack, docs, form, report, lang, canRecheck, onReupload, onRecheck }: ReportProps) {
   const reduce = useReduce();
   // Scored issues first, advisory warnings after them.
   const issues = useMemo(
@@ -43,6 +45,7 @@ export function Report({ pack, docs, report, lang, canRecheck, onReupload, onRec
         {PRECHECK_DISCLAIMER} Each issue shows what FormSure found, why it matters, and how to fix it. Fixes are shown
         in {langName}.
       </p>
+      <YearNotice formYear={form.academicYear} evidenceYear={pack.academicYear} />
       <div className="reportgrid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <ScoreCard report={report} />

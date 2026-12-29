@@ -113,7 +113,7 @@ export interface Check {
   ruleVersion: string;
   /** Academic year the rule's evidence applies to. */
   academicYear: string;
-  label: string;
+  label: Trio;
   status: CheckStatus;
   detail: string;
   evidence: Evidence | null;
@@ -122,8 +122,10 @@ export interface Check {
   why: Trio;
   fix: Trio;
   source: Source;
-  issueTitle: string;
-  issueDoc: string;
+  issueTitle: Trio;
+  issueDoc: Trio;
+  /** Unconfirmed reports behind neutral advice, shown as links to check; empty for every other result. */
+  unconfirmed: { label: string; url: string }[];
   /**
    * True for a warning from a rule whose sources are not yet official (`pending`): it is evaluated and shown so the
    * student can check it, but it never counts towards readiness or the passed / failed / needs-review totals.

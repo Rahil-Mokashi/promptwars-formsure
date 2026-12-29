@@ -1,10 +1,12 @@
 import { AnimatePresence, m } from 'framer-motion';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { textIn } from './core/i18n';
 import { maskAadhaar } from './core/mask';
 import type { AuditReport, SlotId } from './core/types';
 import { useFlow, type Flow } from './hooks/useFlow';
 import { EASE } from './components/motionProps';
 import { useReduce } from './hooks/useMotion';
+import { TextContext } from './hooks/useText';
 import { Audit } from './screens/Audit';
 import { Header } from './components/Header';
 import { Landing } from './screens/Landing';
@@ -118,6 +120,7 @@ function currentScreen(flow: Flow): ReactNode {
           <Report
             pack={flow.pack}
             docs={flow.docs}
+            form={flow.form}
             report={report}
             lang={flow.lang}
             canRecheck={!!flow.sample}
@@ -138,32 +141,35 @@ export function App() {
   const reduce = useReduce();
   const flow = useFlow();
   const body = currentScreen(flow);
+  const text = useMemo(() => textIn(flow.lang), [flow.lang]);
 
   return (
-    <div className="fs">
-      <Header
-        screen={flow.screen}
-        lang={flow.lang}
-        onLang={flow.setLang}
-        onHome={() => {
-          flow.go('landing');
-        }}
-      />
-      {reduce ? (
-        <div key={flow.screen}>{body}</div>
-      ) : (
-        <AnimatePresence mode="wait">
-          <m.div
-            key={flow.screen}
-            initial={{ opacity: 0, y: PAGE_RISE_PX }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: PAGE_FADE_S, ease: EASE }}
-          >
-            {body}
-          </m.div>
-        </AnimatePresence>
-      )}
-    </div>
+    <TextContext value={text}>
+      <div className="fs">
+        <Header
+          screen={flow.screen}
+          lang={flow.lang}
+          onLang={flow.setLang}
+          onHome={() => {
+            flow.go('landing');
+          }}
+        />
+        {reduce ? (
+          <div key={flow.screen}>{body}</div>
+        ) : (
+          <AnimatePresence mode="wait">
+            <m.div
+              key={flow.screen}
+              initial={{ opacity: 0, y: PAGE_RISE_PX }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: PAGE_FADE_S, ease: EASE }}
+            >
+              {body}
+            </m.div>
+          </AnimatePresence>
+        )}
+      </div>
+    </TextContext>
   );
 }

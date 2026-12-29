@@ -54,10 +54,13 @@ const verifying = (ruleIds: readonly string[]): Pack => ({
  */
 export const allRulesPack: Pack = verifying(mahadbtPack.rules.filter((r) => r.id !== 'income-limit').map((r) => r.id));
 
-/** Runs the audit with every rule applied (see {@link allRulesPack}). */
+/** The sample applicant applying for the pack's own evidence year, where every rule keeps its original words. */
+export const evidenceYearForm: ApplicationForm = { ...sample.form, academicYear: mahadbtPack.academicYear };
+
+/** Runs the audit with every rule applied (see {@link allRulesPack}), for the pack's evidence year. */
 export function audit(
   docs: DocumentsBySlot,
-  form: ApplicationForm = sample.form,
+  form: ApplicationForm = evidenceYearForm,
   now: Date = NOW,
   pack: Pack = allRulesPack,
 ): AuditReport {
@@ -79,8 +82,11 @@ export const shippedAudit = (
 ): AuditReport => audit(docs, form, now, mahadbtPack);
 
 /** Status of one rule after auditing `docs`. */
-export const statusOf = (docs: DocumentsBySlot, ruleId: string, form: ApplicationForm = sample.form): Check['status'] =>
-  checkOf(audit(docs, form), ruleId).status;
+export const statusOf = (
+  docs: DocumentsBySlot,
+  ruleId: string,
+  form: ApplicationForm = evidenceYearForm,
+): Check['status'] => checkOf(audit(docs, form), ruleId).status;
 
 /** The seven required slots. */
 export const ALL_SLOTS: readonly SlotId[] = [

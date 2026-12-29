@@ -1,11 +1,19 @@
 import type { Pack, Rule } from '../schema';
-import type { ApplicationForm, Check, DocumentsBySlot, Evidence, ExtractedDocument, SlotId } from '../types';
+import type { ApplicationForm, Check, DocumentsBySlot, Evidence, ExtractedDocument, SlotId, Trio } from '../types';
+
+/** Words that replace a rule's own title, reason and fix for one outcome. */
+export interface Advice {
+  issueTitle: Trio;
+  why: Trio;
+  fix: Trio;
+}
 
 /** What a rule decided, with a short detail and optional evidence. */
 export interface Outcome {
   status: Check['status'];
   detail: string;
   evidence?: Evidence;
+  advice?: Advice;
 }
 
 /** Everything a rule may look at. */

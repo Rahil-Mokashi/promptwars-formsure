@@ -1597,3 +1597,29 @@ label.btn:focus-within {
   margin: 22px auto 0;
   text-align: left;
 }
+
+/* Notice that the application year is later than the year of the evidence. */
+.yearnotice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 20px 0 0;
+  padding: 14px 16px;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #d97706;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.yearnotice p {
+  margin: 0;
+}
+.yearnotice svg {
+  flex: none;
+  margin-top: 2px;
+}
+.unconfirmed {
+  display: flex;
+}

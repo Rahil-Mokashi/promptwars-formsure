@@ -5,6 +5,7 @@ import {
   allRulesPack,
   audit,
   checkOf,
+  evidenceYearForm,
   fixed,
   patchDoc,
   sample,
@@ -124,7 +125,7 @@ describe('required_document and document_check', () => {
 describe('date_window (Indian financial year)', () => {
   const issuedOn = (issueDate: string, now: string) =>
     checkOf(
-      audit(patchDoc(fixed, 'income_certificate', { issueDate }), sample.form, new Date(now)),
+      audit(patchDoc(fixed, 'income_certificate', { issueDate }), evidenceYearForm, new Date(now)),
       'income-financial-year',
     ).status;
 
@@ -145,6 +146,59 @@ describe('date_window (Indian financial year)', () => {
   });
   it('formats dates for the report', () => {
     expect(longDate('2025-05-12')).toBe('12 May 2025');
+  });
+});
+
+describe('date_window for application years after the evidence year', () => {
+  const incomeCheck = (applicationType: string, issueDate: string, academicYear = '2026-27', pack = mahadbtPack) =>
+    checkOf(
+      audit(
+        patchDoc(fixed, 'income_certificate', { issueDate }),
+        { ...sample.form, category: pack.categories[0] ?? 'OBC', academicYear, applicationType },
+        NOW,
+        pack,
+      ),
+      'income-financial-year',
+    );
+
+  it('2026-27 Renewal: neutral advice to confirm with the college, never a verdict, whatever the certificate year', () => {
+    for (const pack of [mahadbtPack, mahadbtScPack])
+      for (const issued of ['2025-05-12', '2023-05-12']) {
+        const check = incomeCheck('Renewal', issued, '2026-27', pack);
+        expect(check).toMatchObject({ status: 'needs_review', advisory: true });
+        expect(check.why.en).toMatch(/Rules may have changed for renewal students/);
+        expect(check.fix.en).toMatch(/confirm with your college/);
+        expect(check.fix.en).not.toMatch(/Tehsildar/);
+        expect(check.unconfirmed.length).toBeGreaterThan(0);
+      }
+  });
+
+  it('2026-27 Fresh with a certificate from last financial year: ask which year, not "get a new one"', () => {
+    const check = incomeCheck('Fresh', '2025-05-12');
+    expect(check).toMatchObject({ status: 'needs_review', advisory: true });
+    expect(check.fix.en).toMatch(/^Ask your college scholarship desk which financial year/);
+    expect(check.evidence?.neededLabel).toBe('Not settled');
+  });
+
+  it('2026-27 Fresh with an older certificate keeps the original advice', () => {
+    const check = incomeCheck('Fresh', '2023-05-12');
+    expect(check.status).toBe('fail');
+    expect(check.fix.en).toContain('on or after 1 April 2026');
+    expect(check.unconfirmed).toEqual([]);
+  });
+
+  it('the evidence year itself is unchanged for Fresh and Renewal', () => {
+    for (const type of ['Fresh', 'Renewal']) {
+      const check = incomeCheck(type, '2025-05-12', '2025-26');
+      expect(check.status).toBe('fail');
+      expect(check.issueTitle.en).toBe('Income certificate is from last financial year');
+      expect(check.fix.en).toContain('Get a new income certificate');
+    }
+  });
+
+  it('a certificate from the current financial year still passes the unscored check', () => {
+    expect(incomeCheck('Renewal', '2026-04-02').status).toBe('pass');
+    expect(incomeCheck('Fresh', '2026-04-02').status).toBe('pass');
   });
 });
 
@@ -208,7 +262,7 @@ describe('the shipped pack applies only rules backed by an official source or a 
     expect(byStatus('not_evaluated')).toEqual(['income-limit']);
     expect(r.checks.filter((c) => c.advisory).map((c) => [c.ruleId, c.status])).toEqual([
       ['required-documents', 'pass'],
-      ['income-financial-year', 'fail'],
+      ['income-financial-year', 'needs_review'], // 2026-27: neutral advice, not a verdict
       ['name-match', 'fail'],
       ['dob-match', 'pass'],
       ['category-match', 'pass'],

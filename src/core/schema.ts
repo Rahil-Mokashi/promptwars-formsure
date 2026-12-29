@@ -29,6 +29,18 @@ const sourceKind = z.enum(['official', 'college-notice', 'secondary']);
 const version = z.string().regex(/^\d+\.\d+\.\d+$/);
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
+/** Advice shown instead of a rule's own words; see `laterYears`. */
+const advice = z.object({ issueTitle: trio, why: trio, fix: trio });
+
+/** Something reported about a rule that nobody has confirmed. It is listed in the register and never decides anything. */
+const unconfirmed = z.object({
+  claim: z.string().min(1),
+  label: z.string().min(1),
+  url: z.url(),
+  note: z.string().min(1),
+  recorded: isoDay,
+});
+
 /** One piece of evidence for a rule: where it was read, how trustworthy the source is, and the exact words. */
 const evidence = z.object({
   label: z.string().min(1),
@@ -49,7 +61,7 @@ const status = z.enum(['verified', 'pending', 'conflicting']);
 const base = {
   id: z.string(),
   version,
-  label: z.string(),
+  label: trio,
   severity: z.enum(['critical', 'warning']),
   why: trio,
   fix: trio,
@@ -58,8 +70,9 @@ const base = {
   lastChecked: isoDay,
   evidence: z.array(evidence).min(1),
   usesAi: z.boolean(),
-  issueTitle: z.string(),
-  issueDoc: z.string(),
+  issueTitle: trio,
+  issueDoc: trio,
+  unconfirmed: z.array(unconfirmed).optional(),
 };
 
 /** Zod schema of one rule; the shape depends on `type`. */
@@ -72,6 +85,8 @@ const ruleSchema = z.discriminatedUnion('type', [
     slot: slotId,
     field: z.literal('issueDate'),
     window: z.literal('indian_fy'),
+    /** Neutral advice for application years after the pack's evidence year, where the rule may no longer hold. */
+    laterYears: z.object({ Fresh: advice, Renewal: advice }).optional(),
   }),
   z.object({
     ...base,
@@ -109,6 +124,19 @@ export type Rule = z.infer<typeof ruleSchema>;
 /** A rule is applied only when it is verified AND at least one piece of its evidence is official or a college notice. */
 export const isEvaluable = (rule: Rule): boolean =>
   rule.status === 'verified' && rule.evidence.some((e) => e.kind !== 'secondary');
+
+/**
+ * How the engine treats a rule:
+ * - `scored`: verified, so it counts towards readiness
+ * - `advisory`: still run, but only as a warning that never affects the score. These are pending rules (secondary
+ *   sources only), and conflicting rules whose sources disagree only on details
+ * - `skipped`: not run. A conflicting numeric limit is never applied, because the threshold itself is unknown
+ */
+export const ruleMode = (rule: Rule): 'scored' | 'advisory' | 'skipped' => {
+  if (isEvaluable(rule)) return 'scored';
+  const advisory = rule.status === 'pending' || (rule.status === 'conflicting' && rule.type !== 'numeric_max');
+  return advisory ? 'advisory' : 'skipped';
+};
 
 /** Zod schema of a scheme pack, with the cross-checks that keep the register honest. */
 export const packSchema = z

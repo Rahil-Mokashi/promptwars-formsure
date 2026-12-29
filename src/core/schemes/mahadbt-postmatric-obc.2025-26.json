@@ -78,10 +78,22 @@
     {
       "id": "required-documents",
       "type": "required_document",
-      "label": "Required documents present",
+      "label": {
+        "en": "Required documents present",
+        "mr": "आवश्यक कागदपत्रे आहेत",
+        "hi": "ज़रूरी दस्तावेज़ मौजूद हैं"
+      },
       "severity": "critical",
-      "issueTitle": "A required document is missing",
-      "issueDoc": "Document upload",
+      "issueTitle": {
+        "en": "A required document is missing",
+        "mr": "एक आवश्यक कागदपत्र नाही",
+        "hi": "एक ज़रूरी दस्तावेज़ नहीं है"
+      },
+      "issueDoc": {
+        "en": "Document upload",
+        "mr": "कागदपत्र अपलोड",
+        "hi": "दस्तावेज़ अपलोड"
+      },
       "slots": [
         "aadhaar",
         "caste_certificate",
@@ -158,10 +170,22 @@
     {
       "id": "right-document",
       "type": "document_check",
-      "label": "Right document in each slot",
+      "label": {
+        "en": "Right document in each slot",
+        "mr": "प्रत्येक जागी योग्य कागदपत्र",
+        "hi": "हर जगह सही दस्तावेज़"
+      },
       "severity": "critical",
-      "issueTitle": "A file is in the wrong slot",
-      "issueDoc": "Document upload",
+      "issueTitle": {
+        "en": "A file is in the wrong slot",
+        "mr": "एक फाइल चुकीच्या जागी आहे",
+        "hi": "एक फ़ाइल गलत जगह है"
+      },
+      "issueDoc": {
+        "en": "Document upload",
+        "mr": "कागदपत्र अपलोड",
+        "hi": "दस्तावेज़ अपलोड"
+      },
       "why": {
         "en": "Each upload option on MahaDBT expects one kind of document, so a file of the wrong kind may be sent back.",
         "mr": "MahaDBT वरील प्रत्येक अपलोड पर्यायात एका विशिष्ट प्रकारचे कागदपत्र अपेक्षित असते; चुकीची फाइल परत पाठवली जाऊ शकते.",
@@ -193,10 +217,22 @@
     {
       "id": "income-financial-year",
       "type": "date_window",
-      "label": "Income certificate from this financial year",
+      "label": {
+        "en": "Income certificate from this financial year",
+        "mr": "या आर्थिक वर्षातील उत्पन्न प्रमाणपत्र",
+        "hi": "इस वित्त वर्ष का आय प्रमाणपत्र"
+      },
       "severity": "critical",
-      "issueTitle": "Income certificate is from last financial year",
-      "issueDoc": "Income certificate",
+      "issueTitle": {
+        "en": "Income certificate is from last financial year",
+        "mr": "उत्पन्न प्रमाणपत्र मागील आर्थिक वर्षातील आहे",
+        "hi": "आय प्रमाणपत्र पिछले वित्त वर्ष का है"
+      },
+      "issueDoc": {
+        "en": "Income certificate",
+        "mr": "उत्पन्न प्रमाणपत्र",
+        "hi": "आय प्रमाणपत्र"
+      },
       "slot": "income_certificate",
       "field": "issueDate",
       "window": "indian_fy",
@@ -216,7 +252,7 @@
         "kind": "college-notice"
       },
       "usesAi": false,
-      "version": "2.0.0",
+      "version": "2.1.0",
       "status": "conflicting",
       "evidence": [
         {
@@ -238,15 +274,79 @@
           "quote": "Income certificate issued in the current financial year; an older one gets the application rejected"
         }
       ],
-      "lastChecked": "2026-10-28"
+      "lastChecked": "2026-10-28",
+      "laterYears": {
+        "Fresh": {
+          "issueTitle": {
+            "en": "Income certificate: ask which year your college accepts",
+            "mr": "उत्पन्न प्रमाणपत्र: महाविद्यालय कोणत्या वर्षाचे स्वीकारते ते विचारा",
+            "hi": "आय प्रमाणपत्र: पूछें कि कॉलेज किस वर्ष का स्वीकार करता है"
+          },
+          "why": {
+            "en": "College notices differ on which financial year’s certificate they accept, and FormSure’s evidence for this rule is from an earlier academic year.",
+            "mr": "कोणत्या आर्थिक वर्षाचे प्रमाणपत्र चालते यावर महाविद्यालयांच्या सूचना वेगळ्या आहेत, आणि या नियमासाठी FormSure कडे असलेला पुरावा आधीच्या शैक्षणिक वर्षाचा आहे.",
+            "hi": "किस वित्त वर्ष का प्रमाणपत्र चलेगा, इस पर कॉलेजों की सूचनाएं अलग हैं, और इस नियम के लिए FormSure के पास पिछले शैक्षणिक वर्ष का प्रमाण है।"
+          },
+          "fix": {
+            "en": "Ask your college scholarship desk which financial year’s certificate it accepts before you apply for a new one.",
+            "mr": "नवीन प्रमाणपत्रासाठी अर्ज करण्यापूर्वी, कोणत्या आर्थिक वर्षाचे प्रमाणपत्र चालेल ते महाविद्यालयाच्या शिष्यवृत्ती विभागाला विचारा.",
+            "hi": "नए प्रमाणपत्र के लिए आवेदन करने से पहले कॉलेज के छात्रवृत्ति विभाग से पूछें कि किस वित्त वर्ष का प्रमाणपत्र चलेगा।"
+          }
+        },
+        "Renewal": {
+          "issueTitle": {
+            "en": "Renewal: the income certificate rule may have changed",
+            "mr": "नूतनीकरण: उत्पन्न प्रमाणपत्राचा नियम बदललेला असू शकतो",
+            "hi": "नवीनीकरण: आय प्रमाणपत्र का नियम बदला हो सकता है"
+          },
+          "why": {
+            "en": "Rules may have changed for renewal students. FormSure has only an unconfirmed report of this and has not checked it in an official text, so it does not decide for you.",
+            "mr": "नूतनीकरण करणाऱ्या विद्यार्थ्यांसाठी नियम बदललेले असू शकतात. FormSure कडे याची फक्त अपुष्ट माहिती आहे, अधिकृत मजकुरातून खात्री केलेली नाही, म्हणून ते तुमच्यासाठी निर्णय देत नाही.",
+            "hi": "नवीनीकरण वाले छात्रों के लिए नियम बदले हो सकते हैं। FormSure के पास इसकी केवल अपुष्ट जानकारी है, आधिकारिक पाठ से पुष्टि नहीं की है, इसलिए वह आपके लिए फैसला नहीं करता।"
+          },
+          "fix": {
+            "en": "Keep the certificate you have and confirm with your college before you apply for a new one.",
+            "mr": "तुमच्याकडे असलेले प्रमाणपत्र जपून ठेवा आणि नवीनसाठी अर्ज करण्यापूर्वी महाविद्यालयाकडून खात्री करा.",
+            "hi": "जो प्रमाणपत्र आपके पास है उसे संभालकर रखें और नए के लिए आवेदन करने से पहले अपने कॉलेज से पुष्टि करें।"
+          }
+        }
+      },
+      "unconfirmed": [
+        {
+          "claim": "A Maharashtra government resolution dated 25 May 2026 may change how long an income certificate stays valid for renewal students.",
+          "label": "Government resolution, 25 May 2026 (dhepune.gov.in)",
+          "url": "https://dhepune.gov.in/wp-content/uploads/1964/11/202605251321041908.pdf",
+          "note": "Seen only as a machine summary. The text has not been read, so nothing is quoted and no verdict uses it.",
+          "recorded": "2026-12-30"
+        },
+        {
+          "claim": "A 2026-27 college notice may ask new applicants for an income certificate from the previous financial year.",
+          "label": "College notice for 2026-27 (tsec.edu)",
+          "url": "https://tsec.edu/wp-content/uploads/2026/08/All-Category-Scholarship-Notice-2026-27.pdf",
+          "note": "Seen only as a machine summary. The text has not been read, so nothing is quoted and no verdict uses it.",
+          "recorded": "2026-12-30"
+        }
+      ]
     },
     {
       "id": "income-ncl",
       "type": "conditional",
-      "label": "Income + non-creamy layer in one PDF",
+      "label": {
+        "en": "Income + non-creamy layer in one PDF",
+        "mr": "उत्पन्न + नॉन-क्रिमीलेयर एकाच PDF मध्ये",
+        "hi": "आय + नॉन-क्रीमी लेयर एक ही PDF में"
+      },
       "severity": "critical",
-      "issueTitle": "Non-creamy layer certificate is missing from the PDF",
-      "issueDoc": "Income certificate + non-creamy layer",
+      "issueTitle": {
+        "en": "Non-creamy layer certificate is missing from the PDF",
+        "mr": "PDF मध्ये नॉन-क्रिमीलेयर प्रमाणपत्र नाही",
+        "hi": "PDF में नॉन-क्रीमी लेयर प्रमाणपत्र नहीं है"
+      },
+      "issueDoc": {
+        "en": "Income certificate + non-creamy layer",
+        "mr": "उत्पन्न प्रमाणपत्र + नॉन-क्रिमीलेयर",
+        "hi": "आय प्रमाणपत्र + नॉन-क्रीमी लेयर"
+      },
       "when": {
         "formField": "category",
         "in": ["OBC", "SBC", "VJNT"]
@@ -285,10 +385,22 @@
     {
       "id": "name-match",
       "type": "cross_document_match",
-      "label": "Name matches across documents",
+      "label": {
+        "en": "Name matches across documents",
+        "mr": "सर्व कागदपत्रांवर नाव जुळते",
+        "hi": "सभी दस्तावेज़ों पर नाम मेल खाता है"
+      },
       "severity": "critical",
-      "issueTitle": "Your name is spelled differently on two documents",
-      "issueDoc": "Income certificate · Marksheet",
+      "issueTitle": {
+        "en": "Your name is not the same on every document",
+        "mr": "तुमचे नाव सर्व कागदपत्रांवर सारखे नाही",
+        "hi": "आपका नाम सभी दस्तावेज़ों पर एक जैसा नहीं है"
+      },
+      "issueDoc": {
+        "en": "All documents",
+        "mr": "सर्व कागदपत्रे",
+        "hi": "सभी दस्तावेज़"
+      },
       "formField": "fullName",
       "slots": [
         "aadhaar",
@@ -342,10 +454,22 @@
     {
       "id": "dob-match",
       "type": "field_consistency",
-      "label": "Date of birth matches Aadhaar",
+      "label": {
+        "en": "Date of birth matches Aadhaar",
+        "mr": "जन्मतारीख आधारशी जुळते",
+        "hi": "जन्मतिथि आधार से मेल खाती है"
+      },
       "severity": "critical",
-      "issueTitle": "Date of birth differs from your Aadhaar",
-      "issueDoc": "Aadhaar",
+      "issueTitle": {
+        "en": "Date of birth differs from your Aadhaar",
+        "mr": "जन्मतारीख तुमच्या आधारपेक्षा वेगळी आहे",
+        "hi": "जन्मतिथि आपके आधार से अलग है"
+      },
+      "issueDoc": {
+        "en": "Aadhaar",
+        "mr": "आधार",
+        "hi": "आधार"
+      },
       "formField": "dateOfBirth",
       "slot": "aadhaar",
       "docField": "dateOfBirth",
@@ -381,10 +505,22 @@
     {
       "id": "category-match",
       "type": "field_consistency",
-      "label": "Category matches caste certificate",
+      "label": {
+        "en": "Category matches caste certificate",
+        "mr": "प्रवर्ग जात प्रमाणपत्राशी जुळतो",
+        "hi": "श्रेणी जाति प्रमाणपत्र से मेल खाती है"
+      },
       "severity": "critical",
-      "issueTitle": "Category differs from your caste certificate",
-      "issueDoc": "Caste certificate",
+      "issueTitle": {
+        "en": "Category differs from your caste certificate",
+        "mr": "प्रवर्ग तुमच्या जात प्रमाणपत्रापेक्षा वेगळा आहे",
+        "hi": "श्रेणी आपके जाति प्रमाणपत्र से अलग है"
+      },
+      "issueDoc": {
+        "en": "Caste certificate",
+        "mr": "जात प्रमाणपत्र",
+        "hi": "जाति प्रमाणपत्र"
+      },
       "formField": "category",
       "slot": "caste_certificate",
       "docField": "category",
@@ -426,10 +562,22 @@
     {
       "id": "income-limit",
       "type": "numeric_max",
-      "label": "Family income within scheme limit",
+      "label": {
+        "en": "Family income within scheme limit",
+        "mr": "कौटुंबिक उत्पन्न मर्यादेत आहे",
+        "hi": "पारिवारिक आय सीमा के भीतर है"
+      },
       "severity": "critical",
-      "issueTitle": "Family income is above the scheme limit",
-      "issueDoc": "Income certificate",
+      "issueTitle": {
+        "en": "Family income is above the scheme limit",
+        "mr": "कौटुंबिक उत्पन्न योजनेच्या मर्यादेपेक्षा जास्त आहे",
+        "hi": "पारिवारिक आय योजना की सीमा से ज़्यादा है"
+      },
+      "issueDoc": {
+        "en": "Income certificate",
+        "mr": "उत्पन्न प्रमाणपत्र",
+        "hi": "आय प्रमाणपत्र"
+      },
       "slot": "income_certificate",
       "docField": "annualIncome",
       "max": 800000,
@@ -474,7 +622,7 @@
       "lastChecked": "2026-10-28"
     }
   ],
-  "version": "2.0.0",
+  "version": "2.1.0",
   "academicYear": "2025-26",
   "categories": ["OBC", "SBC", "VJNT"]
 }

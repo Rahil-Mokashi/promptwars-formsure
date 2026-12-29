@@ -45,7 +45,7 @@ function Collapse({ open, reduce, children }: { open: boolean; reduce: boolean; 
 
 /** One issue: a failed check, or one that could not be verified (amber, with an icon and the words "Couldn't verify"). */
 export function IssueCard({ check, index, lang, open, preview, reduce, onToggle }: IssueCardProps) {
-  const view = issueView(check);
+  const view = issueView(check, lang);
   return (
     <m.article
       className={`card issue ${view.review ? 'issue-review' : ''}`}
@@ -62,7 +62,7 @@ export function IssueCard({ check, index, lang, open, preview, reduce, onToggle 
             {view.title}
           </span>
           <span className="idoc" style={{ display: 'block' }}>
-            {check.issueDoc}
+            {check.issueDoc[lang]}
             {view.note}
           </span>
         </span>

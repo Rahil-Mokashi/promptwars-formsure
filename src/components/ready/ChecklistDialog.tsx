@@ -11,7 +11,9 @@ function downloadText(report: AuditReport, form: ApplicationForm): void {
     `Applicant: ${form.fullName}`,
     `Readiness: ${report.readiness}%`,
     '',
-    ...report.checks.map((c) => `[${TEXT_MARK[c.status]}] ${c.label}${c.advisory ? ' (advisory)' : ''}: ${c.detail}`),
+    ...report.checks.map(
+      (c) => `[${TEXT_MARK[c.status]}] ${c.label.en}${c.advisory ? ' (advisory)' : ''}: ${c.detail}`,
+    ),
     '',
     PRECHECK_DISCLAIMER,
   ];
@@ -53,7 +55,7 @@ export function ChecklistDialog({ report, form, onClose }: ChecklistDialogProps)
               </span>
               <span>
                 <b>
-                  {c.label}
+                  {c.label.en}
                   {c.advisory && ' (advisory, not scored)'}
                 </b>
                 <br />

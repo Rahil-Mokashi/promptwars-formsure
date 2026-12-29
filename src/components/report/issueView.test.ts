@@ -7,7 +7,7 @@ const base = checkOf(audit(sample.errorDocuments), 'income-ncl');
 
 describe('issueView', () => {
   it('a failed critical check shows its issue title and a Critical badge', () => {
-    expect(issueView(base)).toEqual({ review: false, badge: 'Critical', title: base.issueTitle, note: null });
+    expect(issueView(base)).toEqual({ review: false, badge: 'Critical', title: base.issueTitle.en, note: null });
   });
   it('a non-critical failure shows a Warning badge', () => {
     expect(issueView({ ...base, severity: 'warning' }).badge).toBe('Warning');
@@ -20,13 +20,13 @@ describe('issueView', () => {
     expect(issueView(review)).toEqual({
       review: true,
       badge: 'Couldn’t verify',
-      title: `Check manually: ${review.label}`,
+      title: `Check manually: ${review.label.en}`,
       note: null,
     });
   });
   it('an advisory is amber, titled from its issue and explains that it is not scored', () => {
     const view = issueView({ ...base, advisory: true });
-    expect(view).toMatchObject({ review: true, badge: 'Advisory', title: `Check manually: ${base.issueTitle}` });
+    expect(view).toMatchObject({ review: true, badge: 'Advisory', title: `Check manually: ${base.issueTitle.en}` });
     expect(view.note).toMatch(/Not counted in your score/);
   });
 });

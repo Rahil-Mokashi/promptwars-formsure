@@ -16,13 +16,13 @@
 
 ### Problem → feature
 
-| What goes wrong                                   | What FormSure does                                                           | Rule id                           |
-| ------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------- |
-| Income certificate is from the previous year      | Compares its issue date with the current Indian financial year (IST)         | `income-financial-year`           |
-| Non-creamy-layer page missing from the income PDF | Looks for both certificates in the one income file                           | `income-ncl`                      |
-| Name spelt differently in Marathi and English     | Matches names across documents (phonetic key for Devanagari)                 | `name-match`                      |
-| Wrong document in a slot                          | Checks that the file is the kind of document the slot accepts                | `right-document`                  |
-| Unreadable scan                                   | The file is marked `legible: false`, so it is sent to review, not guessed at | `right-document` (`needs_review`) |
+| What goes wrong                                   | What FormSure does                                                                                                                                     | Rule id                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
+| Income certificate is from the previous year      | Compares its issue date with the current Indian financial year (IST), as an advisory. For a later application year it says to confirm with the college | `income-financial-year`           |
+| Non-creamy-layer page missing from the income PDF | Looks for both certificates in the one income file                                                                                                     | `income-ncl`                      |
+| Name spelt differently in Marathi and English     | Matches names across documents (phonetic key for Devanagari)                                                                                           | `name-match`                      |
+| Wrong document in a slot                          | Checks that the file is the kind of document the slot accepts                                                                                          | `right-document`                  |
+| Unreadable scan                                   | The file is marked `legible: false`, so it is sent to review, not guessed at                                                                           | `right-document` (`needs_review`) |
 
 Each rule is scored only to the extent its evidence allows: see [RULES.md](RULES.md) for its status (`verified`, `conflicting` or `pending`). The code layout is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -49,7 +49,7 @@ A MahaDBT application can be sent back for a mistake that is easy to prevent but
 The rules FormSure checks come from public guides and a college notice, not from an official machine-readable spec:
 
 - Required documents for the Maharashtra Post-Matric OBC scheme: [IndiaScholarships guide](https://www.indiascholarships.in/hi/scholarships/maharashtra-postmatric-obc)
-- Income certificate must belong to the current financial year: [MahaDBT 2.0 guide](https://anantamias.com/mahadbt/)
+- Income certificate from the current financial year (college notices disagree, so this is an advisory): [MahaDBT 2.0 guide](https://anantamias.com/mahadbt/)
 - OBC / SBC / VJNT applicants upload income + non-creamy-layer together: [college scholarship notice (Vaze College, 2025-26)](https://vazecollege.net/wp-content/uploads/2026/02/Notice-for-Reserve-Caste-Cetogary-Students-SFC-for-2025-26.pdf)
 - Names and details must match across documents: [CareerIndia, MahaDBT verification steps](https://www.careerindia.com/news/mahadbt-1-0-portal-closing-today-urgent-scholarship-verification-steps-2026-011-65787.html)
 
@@ -93,16 +93,16 @@ Each rule carries a register status:
 - **`pending`** (secondary sources only): still run, but as an **advisory warning**. The student sees the result ("Check manually: name on marksheet"), but it never changes the readiness score or the pass/fail totals.
 - **`conflicting`** (sources disagree): run as an **advisory warning** too when the sources disagree only on details. A conflicting numeric limit (the OBC income limit: ₹1.5 L vs ₹2.5 L vs ₹8 L) is **skipped** and shown as _not evaluated_, because the threshold itself is unknown. This table matches the shipped JSON packs exactly (`npm run rules:register` regenerates [RULES.md](RULES.md) from them).
 
-| #   | Rule                                                                                 | Checked by             | OBC pack              | SC pack                          |
-| --- | ------------------------------------------------------------------------------------ | ---------------------- | --------------------- | -------------------------------- |
-| 1   | Required documents present                                                           | Code                   | conflicting: advisory | conflicting: advisory            |
-| 2   | Right document in each slot                                                          | AI reads, code decides | **verified: scored**  | pending: advisory                |
-| 3   | Income certificate issued in the current Indian financial year (1 Apr – 31 Mar, IST) | Code                   | conflicting: advisory | conflicting: advisory            |
-| 4   | OBC / SBC / VJNT: income slot holds income certificate **and** non-creamy layer      | AI reads, code decides | **verified: scored**  | n/a                              |
-| 5   | Name matches the form across Aadhaar, income certificate, marksheet                  | AI reads, code decides | pending: advisory     | pending: advisory                |
-| 6   | Date of birth matches Aadhaar                                                        | Code                   | pending: advisory     | pending: advisory                |
-| 7   | Category matches caste certificate                                                   | Code                   | pending: advisory     | pending: advisory                |
-| 8   | Family income within limit                                                           | Code                   | conflicting: skipped  | **verified: scored** (₹2,50,000) |
+| #   | Rule                                                                                                                      | Checked by             | OBC pack              | SC pack                          |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------- | -------------------------------- |
+| 1   | Required documents present                                                                                                | Code                   | conflicting: advisory | conflicting: advisory            |
+| 2   | Right document in each slot                                                                                               | AI reads, code decides | **verified: scored**  | pending: advisory                |
+| 3   | Income certificate issued in the current Indian financial year (1 Apr – 31 Mar, IST); neutral for later application years | Code                   | conflicting: advisory | conflicting: advisory            |
+| 4   | OBC / SBC / VJNT: income slot holds income certificate **and** non-creamy layer                                           | AI reads, code decides | **verified: scored**  | n/a                              |
+| 5   | Name matches the form across Aadhaar, income certificate, marksheet                                                       | AI reads, code decides | pending: advisory     | pending: advisory                |
+| 6   | Date of birth matches Aadhaar                                                                                             | Code                   | pending: advisory     | pending: advisory                |
+| 7   | Category matches caste certificate                                                                                        | Code                   | pending: advisory     | pending: advisory                |
+| 8   | Family income within limit                                                                                                | Code                   | conflicting: skipped  | **verified: scored** (₹2,50,000) |
 
 Every rule type is implemented and fully tested (`src/core/engine.test.ts` runs all of them with a test pack that marks them verified). Promoting a rule from advisory to scored is a data change, not a code change: set `status: "verified"` once an official source or college notice backs it.
 
@@ -159,19 +159,19 @@ firebase.json       Hosting: public = dist, SPA rewrite, security headers
 
 ## Scheme packs
 
-A pack is one JSON file (`src/core/schemes/mahadbt-postmatric-obc.2025-26.json`) validated with Zod when the app starts. It has `slots` (the documents, with names in en / mr / hi and the document types each slot accepts) and `rules`. Every rule has an `id`, a `type`, a `label`, a `severity`, `why` and `fix` text in three languages, a `source` (label, URL, kind), `verified`, and `usesAi`.
+A pack is one JSON file (`src/core/schemes/mahadbt-postmatric-obc.2025-26.json`) validated with Zod when the app starts. It has `slots` (the documents, with names in en / mr / hi and the document types each slot accepts) and `rules`. Every rule has an `id`, a `type`, a `severity`, a `label`, `issueTitle`, `why` and `fix` in three languages, a `source` (label, URL, kind), a `status` (`verified`, `pending` or `conflicting`), its `evidence` quotes, and `usesAi`. A rule can also carry `laterYears` (neutral advice for application years after the evidence year) and `unconfirmed` (reports nobody has checked; listed, never used for a verdict).
 
 Supported rule types: `required_document`, `document_check`, `date_window`, `conditional`, `cross_document_match`, `field_consistency`, `numeric_max`.
 
 To add a scheme:
 
 1. Copy the JSON file and edit `slots` and `rules`. Reuse existing rule types; a new kind of check means one new `case` in `src/core/engine.ts` plus a Zod schema entry in `src/core/schema.ts`.
-2. Put the official source for every rule in `source`. Leave `verified: false` until a person has compared the rule with that source. Unverified rules are skipped, never applied.
+2. Put the official source for every rule in `source`. Leave `status: "pending"` until a person has compared the rule with that source. A pending rule runs as an advisory and never changes the score.
 3. Add tests for the new rules (see `src/core/engine.test.ts`).
 4. Register the pack in `src/core/schema.ts`.
-5. Run `npm run rules:register` to update `RULES.md`.
+5. Run `npm run rules:register` to update `RULES.md`, which covers every shipped pack.
 
-**Shipped packs:** FormSure ships with two verified scheme packs: **Post-Matric OBC** (`mahadbt-postmatric-obc.2025-26.json`) and **Post-Matric SC** (`mahadbt-postmatric-sc.2025-26.json`, with verified annual income limit of ₹2,50,000 backed by college notices). The Scheme screen allows switching between them dynamically in live mode. Additional schemes (VJNT, Freeship) are marked for future pack releases.
+**Shipped packs:** FormSure ships with two scheme packs: **Post-Matric OBC** (`mahadbt-postmatric-obc.2025-26.json`, 2 of 8 rules verified and scored) and **Post-Matric SC** (`mahadbt-postmatric-sc.2025-26.json`, 1 of 7 rules verified and scored: the ₹2,50,000 income limit). The other rules are advisory, or skipped where a limit is disputed. The Scheme screen allows switching between them dynamically in live mode. Additional schemes (VJNT, Freeship) are marked for future pack releases.
 
 ## Google services used
 
@@ -285,7 +285,7 @@ The site is deployed to Firebase Hosting under project `formsure-de6fa`; the com
 How the work was directed:
 
 1. **A fixed design as the contract.** A clickable prototype (an HTML design file, since removed from the repository) was the visual and behavioural reference: port its CSS, copy and six screens exactly, replace the hard-coded data with real calls.
-2. **Principle first.** "Gemini reads, code decides" was stated up front and shaped the architecture: a rules engine with sources, a `verified` flag, and AI output that is only ever data.
+2. **Principle first.** "Gemini reads, code decides" was stated up front and shaped the architecture: a rules engine with sources, a `status` for every rule, and AI output that is only ever data.
 3. **Explicit fixtures and numbers.** The brief fixed the sample applicant, its expected results (50 % with one issue, then 100 % after the fix) and the rule order, so tests could pin them.
 4. **Tests as gates.** Each part was committed only after lint, typecheck, tests and build passed.
 5. **Changing constraints.** The deployment target changed twice during the build (Cloud Run, then Cloud Functions, then a static site); the architecture was reworked each time, which is why the engine moved into `src/core`.
@@ -294,8 +294,9 @@ The prompt text is not reproduced here. Review the code, not the prompt: everyth
 
 ## Honest limitations
 
-- **Evidence & verification status:** The OBC income-limit rule is skipped because authoritative sources conflict (₹2.50L official portal vs ₹1.50L MIT notice vs ₹8L Tirpude notice) and remains disabled until reconciled. The SC scheme pack income limit is verified at ₹2,50,000 backed by the official MahaDBT portal and supporting notices. Both scheme packs are confirmed for academic year 2025-26.
+- **Evidence & verification status:** The OBC income-limit rule is skipped because authoritative sources conflict (₹2.50L official portal vs ₹1.50L MIT notice vs ₹8L Tirpude notice) and remains disabled until reconciled. The SC scheme pack income limit is verified at ₹2,50,000 backed by the official MahaDBT portal and supporting notices. Both packs' evidence is from academic year 2025-26 only.
 - **Visual document redaction is not implemented,** so the upload screen tells the student before they consent: the whole scan, Aadhaar number and QR code included, goes to Gemini, and they can cover the first 8 digits and the QR code first because FormSure needs only the name and date of birth. In detail: Text-level 12-digit number masking (`maskAadhaar`, `maskDeep`) is applied across all extracted model outputs, reports, logs, and filenames. However, pre-transmission visual redaction of scanned images or PDFs (such as drawing black bars over card numbers or QR codes) is not implemented; raw scans are sent to Gemini for OCR reading, stripped of image EXIF metadata only.
+- **The 2026-27 rules are not confirmed.** A May 2026 government resolution is reported to change the income-certificate rule for renewal students, and a college notice may ask new applicants for the previous year's certificate. Both were seen only as machine summaries, so FormSure quotes neither and bases no verdict on them: it says the rules may have changed and to confirm with your college. See "Reported, not confirmed" in [RULES.md](RULES.md).
 - **Client-side rate limiter is a usability safeguard:** `sessionStorage` timestamps are scoped to a single tab and provide reload persistence within that tab only. Authoritative abuse prevention and quota enforcement relies on provider-side Firebase App Check (reCAPTCHA Enterprise) and Google Cloud project quotas.
 - **The live Gemini path has only been tested with mocks.** The App Check setup is mocked too. No Firebase project or key was used by the automated tests. Check the model name (`gemini-3.8-flash`) and the response schema against your own project before relying on it.
 - Extraction quality depends on scan quality, and transliteration-based name matching is a heuristic: it can pass a near-miss or flag a valid variant.

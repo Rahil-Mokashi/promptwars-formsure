@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { extractedSchema } from './extractSchema';
-import { fyLabel, fyStartYear, isLeapYear, isRealDate, istDate, longDate, slashDate } from './dates';
+import {
+  academicYearOn,
+  academicYears,
+  fyLabel,
+  fyStartYear,
+  isLeapYear,
+  isRealDate,
+  istDate,
+  longDate,
+  slashDate,
+} from './dates';
 import { MARKSHEET_JSON } from '../test/files';
 
 describe('isRealDate: strict calendar dates', () => {
@@ -58,5 +68,17 @@ describe('financial year and formatting helpers', () => {
   it('uses India time (UTC+5:30) for today', () => {
     expect(istDate(new Date('2026-03-31T18:29:59Z'))).toBe('2026-03-31');
     expect(istDate(new Date('2026-03-31T18:30:00Z'))).toBe('2026-04-01');
+  });
+});
+
+describe('academic years', () => {
+  it('starts offering the new year in June and keeps the old one until May', () => {
+    expect(academicYearOn('2026-05-31')).toBe('2025-26');
+    expect(academicYearOn('2026-06-01')).toBe('2026-27');
+    expect(academicYearOn('2027-02-10')).toBe('2026-27');
+  });
+  it('lists every year from the evidence year to the current one, and never nothing', () => {
+    expect(academicYears('2025-26', '2027-28')).toEqual(['2025-26', '2026-27', '2027-28']);
+    expect(academicYears('2025-26', '2024-25')).toEqual(['2025-26']);
   });
 });

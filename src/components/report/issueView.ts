@@ -1,4 +1,4 @@
-import type { Check } from '../../core/types';
+import type { Check, Lang } from '../../core/types';
 
 const ADVISORY_NOTE = ' · Not counted in your score: this rule’s sources are not official yet, or disagree on details.';
 
@@ -14,17 +14,17 @@ export interface IssueView {
 }
 
 /** Derives the badge, title and note of an issue card from its check: failed, needs review, or advisory. */
-export function issueView(check: Check): IssueView {
+export function issueView(check: Check, lang: Lang = 'en'): IssueView {
   if (check.advisory) {
-    return { review: true, badge: 'Advisory', title: `Check manually: ${check.issueTitle}`, note: ADVISORY_NOTE };
+    return { review: true, badge: 'Advisory', title: `Check manually: ${check.issueTitle[lang]}`, note: ADVISORY_NOTE };
   }
   if (check.status === 'needs_review') {
-    return { review: true, badge: 'Couldn’t verify', title: `Check manually: ${check.label}`, note: null };
+    return { review: true, badge: 'Couldn’t verify', title: `Check manually: ${check.label[lang]}`, note: null };
   }
   return {
     review: false,
     badge: check.severity === 'critical' ? 'Critical' : 'Warning',
-    title: check.issueTitle,
+    title: check.issueTitle[lang],
     note: null,
   };
 }

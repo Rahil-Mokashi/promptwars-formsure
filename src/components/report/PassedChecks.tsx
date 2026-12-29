@@ -17,7 +17,7 @@ export function PassedChecks({ checks, reduce }: { checks: readonly Check[]; red
             <span className="cicon ci-pass" style={{ width: ICON_PX, height: ICON_PX }}>
               <Tick size={MARK_PX} reduce={reduce} />
             </span>
-            {c.label}
+            {c.label.en}
             {c.advisory && <span className="ctag">Advisory</span>}
           </li>
         ))}

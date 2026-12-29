@@ -2,7 +2,7 @@ import { fyStartYear, istDate } from './dates';
 import { toDevanagari } from './names';
 import { evaluateRule } from './rules';
 import { notEvaluated, type Outcome, type RuleContext } from './rules/context';
-import { isEvaluable, type Pack, type Rule } from './schema';
+import { ruleMode, type Pack, type Rule } from './schema';
 import type { ApplicationForm, AuditReport, Check, DocumentsBySlot, Lang, Trio } from './types';
 
 const PERCENT = 100;
@@ -21,17 +21,9 @@ const skipReason = (rule: Rule): string =>
   rule.status === 'conflicting' ? 'Sources conflict, rule skipped' : 'Rule not verified yet, skipped';
 
 /**
- * A rule that is not verified still runs as an advisory warning that never affects the score, when its check itself is
- * not in doubt: pending rules (secondary sources only), and conflicting rules whose sources disagree only on details.
- * A conflicting numeric limit is never applied, because the threshold itself is unknown.
- */
-const isAdvisory = (rule: Rule): boolean =>
-  !isEvaluable(rule) && (rule.status === 'pending' || (rule.status === 'conflicting' && rule.type !== 'numeric_max'));
-
-/**
  * Checks an application against a scheme pack.
- * Only rules that are verified by an official source or a college notice count towards readiness. Pending rules
- * (secondary sources only) run as advisory warnings that are shown but never scored; conflicting rules are skipped.
+ * Only rules that are verified by an official source or a college notice count towards readiness; the others run as
+ * advisory warnings or are skipped (see {@link ruleMode}).
  * Readiness counts passes against failures and checks that need review, so it is 100 only when every scored rule passed.
  * @param now used to decide which Indian financial year is current
  * @returns readiness (`passed ÷ (passed + failed + needing review) × 100`, rounded) and every check with evidence, why, fix and source
@@ -42,8 +34,9 @@ export function runAudit(pack: Pack, form: ApplicationForm, documents: Documents
   const ctx: RuleContext = { pack, form, docs: documents, today };
 
   const checks: Check[] = pack.rules.map((rule) => {
-    const advisory = isAdvisory(rule);
-    const outcome: Outcome = isEvaluable(rule) || advisory ? evaluateRule(rule, ctx) : notEvaluated(skipReason(rule));
+    const mode = ruleMode(rule);
+    const outcome: Outcome = mode === 'skipped' ? notEvaluated(skipReason(rule)) : evaluateRule(rule, ctx);
+    const words = outcome.advice ?? rule;
     return {
       ruleId: rule.id,
       label: rule.label,
@@ -52,14 +45,15 @@ export function runAudit(pack: Pack, form: ApplicationForm, documents: Documents
       evidence: outcome.evidence ?? null,
       severity: rule.severity,
       usesAi: rule.usesAi,
-      why: rule.why,
-      fix: fillFix(rule.fix, year),
+      why: words.why,
+      fix: fillFix(words.fix, year),
       source: rule.source,
-      issueTitle: rule.issueTitle,
+      issueTitle: words.issueTitle,
       issueDoc: rule.issueDoc,
       ruleVersion: rule.version,
       academicYear: pack.academicYear,
-      advisory,
+      advisory: mode === 'advisory',
+      unconfirmed: outcome.advice ? (rule.unconfirmed ?? []) : [],
     };
   });
 

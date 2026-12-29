@@ -16,9 +16,12 @@ export interface IssueBodyProps {
 export function IssueBody({ check, lang, preview, reduce }: IssueBodyProps) {
   const evidence = check.evidence;
   const review = check.status === 'needs_review';
+  // Neutral advice about an unsettled rule: the check was read fine, so the rule's own words are shown.
+  const unsettled = check.unconfirmed.length > 0;
+  const generic = review && !unsettled;
   return (
     <div className="ibody">
-      {review && (
+      {generic && (
         <p className="reviewnote">
           <b>Couldn’t verify, check manually.</b> {check.detail}.
         </p>
@@ -38,22 +41,28 @@ export function IssueBody({ check, lang, preview, reduce }: IssueBodyProps) {
         )}
         {preview && <MiniDoc preview={preview} reduce={reduce} />}
       </div>
-      {check.usesAi && (
+      {check.ruleId === 'name-match' && (
         <span className="ainote">
           <SparkIcon size={14} />
           Matched by Gemini across Marathi and English
         </span>
       )}
       <p className="why">
-        <b>Why it matters.</b> {review ? NEEDS_REVIEW_WHY[lang] : check.why[lang]}
+        <b>Why it matters.</b> {generic ? NEEDS_REVIEW_WHY[lang] : check.why[lang]}
       </p>
       <div className="fix" lang={lang}>
         <WrenchIcon style={{ flex: 'none', marginTop: 3, color: '#4338CA' }} />
-        <span className={lang === 'en' ? '' : 'dev'}>{review ? NEEDS_REVIEW_FIX[lang] : check.fix[lang]}</span>
+        <span className={lang === 'en' ? '' : 'dev'}>{generic ? NEEDS_REVIEW_FIX[lang] : check.fix[lang]}</span>
       </div>
       <a className="src" href={check.source.url} target="_blank" rel="noopener noreferrer">
         Source: {check.source.label} ({SOURCE_KIND_LABEL[check.source.kind]})<ExternalIcon size={14} />
       </a>
+      {check.unconfirmed.map((report) => (
+        <a className="src unconfirmed" key={report.url} href={report.url} target="_blank" rel="noopener noreferrer">
+          Not confirmed, read it yourself: {report.label}
+          <ExternalIcon size={14} />
+        </a>
+      ))}
       <p className="ruleid">
         Rule {check.ruleId} v{check.ruleVersion} · evidence year {check.academicYear}
       </p>

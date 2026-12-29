@@ -26,6 +26,24 @@ export const fyStartYear = (isoDate: string): number => {
 /** `2026` becomes `"2026-27"`. */
 export const fyLabel = (startYear: number): string => `${startYear}-${String(startYear + 1).slice(2)}`;
 
+/** First month (June) in which the new academic year is offered by default. */
+const ACADEMIC_FIRST_MONTH = 6;
+
+/**
+ * Academic year to preselect on a date, such as `"2026-27"`. Applications for a year stay open into the next spring,
+ * so January to May still belong to the year before. The applicant can always choose another year.
+ */
+export const academicYearOn = (isoDate: string): string => {
+  const year = Number(isoDate.slice(0, 4));
+  return fyLabel(Number(isoDate.slice(5, 7)) >= ACADEMIC_FIRST_MONTH ? year : year - 1);
+};
+
+/** Every academic year from `first` to `last`, both included. */
+export const academicYears = (first: string, last: string): string[] => {
+  const from = Number(first.slice(0, 4));
+  return Array.from({ length: Math.max(1, Number(last.slice(0, 4)) - from + 1) }, (_, i) => fyLabel(from + i));
+};
+
 /** Today's date in India (IST) as `YYYY-MM-DD`. */
 export const istDate = (now: Date): string => new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 
