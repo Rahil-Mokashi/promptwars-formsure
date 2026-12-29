@@ -12,19 +12,15 @@ const INVISIBLE = new RegExp(
   'g',
 );
 
+/** Splits a name into its parts as written: punctuation and invisible marks removed, whitespace collapsed, case kept. */
+export const nameParts = (name: string): string[] =>
+  name.normalize('NFC').replace(INVISIBLE, '').replace(PUNCTUATION, ' ').split(/\s+/).filter(Boolean);
+
 /**
- * Splits a name into comparable parts: Unicode NFC, lower case, punctuation and invisible marks removed,
- * whitespace collapsed. The original text is never changed; this is only for comparing.
+ * Splits a name into comparable parts: {@link nameParts} in lower case. The original text is never changed; this is
+ * only for comparing.
  */
-export function nameTokens(name: string): string[] {
-  return name
-    .normalize('NFC')
-    .replace(INVISIBLE, '')
-    .replace(PUNCTUATION, ' ')
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
-}
+export const nameTokens = (name: string): string[] => nameParts(name).map((part) => part.toLowerCase());
 
 const sameLetters = (a: string[], b: string[]): boolean =>
   a.length === b.length && [...a].sort().join(' ') === [...b].sort().join(' ');

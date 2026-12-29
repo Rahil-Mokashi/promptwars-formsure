@@ -1,8 +1,9 @@
 import type { Lang } from '../types';
+import { names } from './names';
 import { year } from './year';
 
 /** Every section of interface text. Each file holds one section in all three languages, typed so none can miss a key. */
-export const SECTIONS = { year } as const;
+export const SECTIONS = { names, year } as const;
 
 type Sections = typeof SECTIONS;
 

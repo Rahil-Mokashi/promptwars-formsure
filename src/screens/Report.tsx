@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { IssueCard } from '../components/report/IssueCard';
+import { NameSection } from '../components/report/NameSection';
 import { PassedChecks } from '../components/report/PassedChecks';
 import { ScoreCard } from '../components/report/ScoreCard';
 import { YearNotice } from '../components/YearNotice';
@@ -77,6 +78,7 @@ export function Report({ pack, docs, form, report, lang, canRecheck, onReupload,
           </div>
         </div>
       </div>
+      <NameSection form={form} docs={docs} pack={pack} lang={lang} />
     </main>
   );
 }
