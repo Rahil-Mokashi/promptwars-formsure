@@ -27,7 +27,7 @@ test('sample applicant: 50 % with one fix and two advisory warnings, then 100 % 
 
   await page.getByRole('button', { name: /run formsure check/i }).click();
   await page.getByRole('button', { name: /see readiness report/i }).click();
-  await expect(page.getByRole('heading', { name: /1 passed, 1 need fixing/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /1 passed, 1 needs fixing/ })).toBeVisible();
   await expect(page.getByText('50%')).toBeVisible();
   await expect(page.getByText('Advisory', { exact: true }).first()).toBeVisible();
   await expectNoA11yViolations(page);

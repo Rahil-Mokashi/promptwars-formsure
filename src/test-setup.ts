@@ -4,6 +4,9 @@ import { afterEach } from 'vitest';
 
 afterEach(cleanup);
 
+// jsdom has no layout, so it cannot scroll; the browser tests check the scroll position.
+window.scrollTo = () => undefined;
+
 // jsdom has no matchMedia. Test files set globalThis.__REDUCE_MOTION__ before rendering.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

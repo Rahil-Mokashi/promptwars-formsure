@@ -1,70 +1,65 @@
-import { PRECHECK_DISCLAIMER } from '../../core/copy';
-import type { ApplicationForm, AuditReport, CheckStatus } from '../../core/types';
+import { useMemo } from 'react';
+import { slashDate } from '../../core/dates';
+import type { Text } from '../../core/i18n';
+import { buildNameMap, type NameMap } from '../../core/nameMap';
+import type { ApplicationForm, AuditReport, CheckStatus, DocumentsBySlot, Lang, SchemePack } from '../../core/types';
+import { useText } from '../../hooks/useText';
 import { downloadBlob } from '../../services/download';
 import { Modal } from '../Modal';
+import { sourceName } from '../report/sourceName';
+import { DeskSheet } from './DeskSheet';
 
 const TEXT_MARK: Record<CheckStatus, string> = { pass: 'x', fail: '!', needs_review: '?', not_evaluated: '-' };
-
-/** Plain-text copy of the checklist, built in the browser. Nothing is uploaded. */
-function downloadText(report: AuditReport, form: ApplicationForm): void {
-  const lines = [
-    'FormSure checklist for college desk',
-    `Applicant: ${form.fullName}`,
-    `Readiness: ${report.readiness}%`,
-    '',
-    ...report.checks.map(
-      (c) => `[${TEXT_MARK[c.status]}] ${c.label.en}${c.advisory ? ' (advisory)' : ''}: ${c.detail}`,
-    ),
-    '',
-    PRECHECK_DISCLAIMER,
-  ];
-  downloadBlob(new Blob([lines.join('\n')], { type: 'text/plain' }), 'formsure-checklist.txt');
-}
 
 /** Props of {@link ChecklistDialog}. */
 export interface ChecklistDialogProps {
   report: AuditReport;
   form: ApplicationForm;
+  docs: DocumentsBySlot;
+  pack: SchemePack;
+  lang: Lang;
   onClose: () => void;
 }
 
-/** A clean, printable checklist for the college scholarship desk. */
-export function ChecklistDialog({ report, form, onClose }: ChecklistDialogProps) {
+/** The sheet as plain text, built in the browser. */
+function sheetText({ report, form, pack, lang }: ChecklistDialogProps, map: NameMap, text: Text): string {
+  const { desk: t, names } = text;
+  const corrections = map.options[0]?.corrections ?? [];
+  return [
+    t.title,
+    `${t.applicant}: ${form.fullName}`,
+    `${t.year}: ${form.academicYear}`,
+    `${t.readiness}: ${report.readiness}%`,
+    '',
+    ...report.checks.map(
+      (c) => `[${TEXT_MARK[c.status]}] ${c.label[lang]}${c.advisory ? ` (${t.advisory})` : ''}: ${c.detail}`,
+    ),
+    '',
+    `${t.corrections}:`,
+    ...(corrections.length === 0 ? [t.noCorrections] : []),
+    ...corrections.map((c) => `- ${sourceName(c.source, pack, lang, text)}: ${names.correct(c.from, c.to)}`),
+    '',
+    text.report.disclaimer,
+  ].join('\n');
+}
+
+/** A one-page sheet for the college scholarship desk, to print or to download as text. */
+export function ChecklistDialog(props: ChecklistDialogProps) {
+  const { form, docs, pack, onClose } = props;
+  const text = useText();
+  const t = text.desk;
+  const map = useMemo(
+    () =>
+      buildNameMap(
+        form,
+        docs,
+        pack.slots.map((s) => s.id),
+      ),
+    [form, docs, pack],
+  );
   return (
-    <Modal title="Checklist for college desk" onClose={onClose} printable>
-      <div className="checklist">
-        <h3>FormSure checklist · {form.fullName}</h3>
-        <p className="pdesc" style={{ margin: 0 }}>
-          Category {form.category} · Date of birth {form.dateOfBirth.split('-').reverse().join('/')} · Readiness{' '}
-          {report.readiness}% · {new Date().toLocaleDateString('en-IN')}
-        </p>
-        <ul>
-          {report.checks.map((c) => (
-            <li key={c.ruleId}>
-              <span className="box" aria-hidden="true">
-                {c.status === 'pass' ? '✓' : c.status === 'needs_review' ? '?' : ''}
-              </span>
-              <span>
-                <b>
-                  {c.label.en}
-                  {c.advisory && ' (advisory, not scored)'}
-                </b>
-                <br />
-                <span style={{ color: '#5B6478' }}>
-                  {c.status === 'not_evaluated'
-                    ? `Not evaluated: ${c.detail}`
-                    : c.status === 'needs_review'
-                      ? `Couldn’t verify, check manually: ${c.detail}`
-                      : c.detail}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="disclaimer" style={{ marginTop: 8 }}>
-          {PRECHECK_DISCLAIMER}
-        </p>
-      </div>
+    <Modal title={t.title} onClose={onClose} printable>
+      <DeskSheet {...props} map={map} dateOfBirth={slashDate(form.dateOfBirth)} />
       <div className="row noprint" style={{ marginTop: 18 }}>
         <button
           className="btn btn-primary"
@@ -72,15 +67,15 @@ export function ChecklistDialog({ report, form, onClose }: ChecklistDialogProps)
             window.print();
           }}
         >
-          Print or save as PDF
+          {t.print}
         </button>
         <button
           className="btn btn-ghost"
           onClick={() => {
-            downloadText(report, form);
+            downloadBlob(new Blob([sheetText(props, map, text)], { type: 'text/plain' }), 'formsure-checklist.txt');
           }}
         >
-          Download as text
+          {t.text}
         </button>
       </div>
     </Modal>

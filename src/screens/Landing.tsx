@@ -3,6 +3,7 @@ import { fadeUp } from '../components/motionProps';
 import { ArrowIcon, CapIcon, LockIcon } from '../components/icons';
 import { HeroArt } from '../components/landing/HeroArt';
 import { useReduce } from '../hooks/useMotion';
+import { useText } from '../hooks/useText';
 
 const HERO_FADE_S = 0.5;
 const BLOB_DRIFT_S = [14, 17, 19] as const;
@@ -40,30 +41,28 @@ export interface LandingProps {
 /** The first screen: pitch, the two ways in, a stats strip and the animated document stack. */
 export function Landing({ error, onSample, onStart }: LandingProps) {
   const reduce = useReduce();
+  const t = useText().shell.landing;
   return (
     <main className="wrap hero" id="main" tabIndex={-1}>
       <Aurora reduce={reduce} />
       <m.div {...fadeUp(reduce, 0, HERO_FADE_S)}>
         <p className="eyebrow">
           <CapIcon size={14} />
-          For MahaDBT scholarship applicants
+          {t.eyebrow}
         </p>
         <h1 className="h1">
-          Check before
+          {t.title1}
           <br />
-          you submit.
+          {t.title2}
         </h1>
-        <p className="lead">
-          FormSure reads your documents, checks them against your scheme’s rules, and shows exactly what to fix, before
-          your application gets sent back.
-        </p>
+        <p className="lead">{t.lead}</p>
         <div className="row">
           <button className="btn btn-primary" onClick={onSample}>
-            Try sample applicant
+            {t.sample}
             <ArrowIcon />
           </button>
           <button className="btn btn-ghost" onClick={onStart}>
-            Start my check
+            {t.start}
           </button>
         </div>
         {error && (
@@ -71,25 +70,22 @@ export function Landing({ error, onSample, onStart }: LandingProps) {
             {error}
           </p>
         )}
-        <ul className="statstrip" aria-label="FormSure at a glance">
-          <li>8 checks</li>
-          <li>3 languages</li>
-          <li>0 files stored</li>
+        <ul className="statstrip" aria-label={t.glance}>
+          {t.stats.map((stat) => (
+            <li key={stat}>{stat}</li>
+          ))}
         </ul>
         <ol className="how">
-          <li>
-            <span className="hownum">01</span>Upload your documents
-          </li>
-          <li>
-            <span className="hownum">02</span>AI reads, rules check
-          </li>
-          <li>
-            <span className="hownum">03</span>Fix before you submit
-          </li>
+          {t.how.map((step, i) => (
+            <li key={step}>
+              <span className="hownum">{i + 1}</span>
+              {step}
+            </li>
+          ))}
         </ol>
         <p className="trust">
           <LockIcon size={16} />
-          FormSure stores nothing. Every rule links to the source it came from.
+          {t.trust}
         </p>
       </m.div>
       <HeroArt reduce={reduce} />

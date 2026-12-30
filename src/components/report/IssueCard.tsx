@@ -2,6 +2,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import type { ReactNode } from 'react';
 import type { Preview } from '../../core/preview';
 import type { Check, Lang } from '../../core/types';
+import { useText } from '../../hooks/useText';
 import { ChevronIcon, QuestionIcon, WarnIcon } from '../icons';
 import { fadeUp } from '../motionProps';
 import { IssueBody } from './IssueBody';
@@ -47,7 +48,7 @@ function Collapse({ open, reduce, children }: { open: boolean; reduce: boolean; 
 
 /** One issue: a failed check, or one that could not be verified (amber, with an icon and the words "Couldn't verify"). */
 export function IssueCard({ check, index, lang, open, preview, reduce, onToggle, onMerge }: IssueCardProps) {
-  const view = issueView(check, lang);
+  const view = issueView(check, lang, useText().report);
   return (
     <m.article
       className={`card issue ${view.review ? 'issue-review' : ''}`}
@@ -59,13 +60,13 @@ export function IssueCard({ check, index, lang, open, preview, reduce, onToggle,
           {view.review ? <QuestionIcon size={14} /> : <WarnIcon size={14} />}
           {view.badge}
         </span>
-        <span>
+        <span className="itext">
           <span className="ititle" style={{ display: 'block' }}>
             {view.title}
           </span>
           <span className="idoc" style={{ display: 'block' }}>
             {check.issueDoc[lang]}
-            {view.note}
+            {view.note && ` · ${view.note}`}
           </span>
         </span>
         <ChevronIcon open={open} reduce={reduce} />

@@ -1,5 +1,6 @@
 import { m } from 'framer-motion';
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { useText } from '../hooks/useText';
 import { useReduce } from '../hooks/useMotion';
 
 const FOCUSABLE =
@@ -83,6 +84,7 @@ function useDialogFocus(box: RefObject<HTMLDivElement | null>, onClose: () => vo
 /** Accessible modal: labelled dialog, background inert, Escape closes, Tab stays inside, focus returns to the opener. */
 export function Modal({ title, onClose, children, printable }: ModalProps) {
   const reduce = useReduce();
+  const t = useText().desk;
   const titleId = useId();
   const box = useRef<HTMLDivElement>(null);
   useDialogFocus(box, onClose);
@@ -115,7 +117,7 @@ export function Modal({ title, onClose, children, printable }: ModalProps) {
         <div className="modalhead noprint">
           <h2 id={titleId}>{title}</h2>
           <button className="btn btn-ghost btn-sm" onClick={onClose}>
-            Close
+            {t.close}
           </button>
         </div>
         {children}

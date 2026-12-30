@@ -161,7 +161,8 @@ export function useFlow(): Flow {
     packs,
     validating,
     liveAvailable,
-    docs: sample ? sample.errorDocuments : reader.docs,
+    // The sample's ready screen shows the fixed documents, which are the ones that were re-checked.
+    docs: sample ? (state.screen === 'ready' ? sample.fixedDocuments : sample.errorDocuments) : reader.docs,
     reader,
     go,
     onFile,

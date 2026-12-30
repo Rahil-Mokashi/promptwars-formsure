@@ -13,7 +13,8 @@ export interface ApplicationDetailsProps {
 
 /** The category, academic year and application type pickers. */
 export function ApplicationDetails({ pack, form, onForm }: ApplicationDetailsProps) {
-  const t = useText().year;
+  const text = useText();
+  const t = text.shell.scheme;
   const years = useMemo(() => {
     const offered = academicYears(pack.academicYear, academicYearOn(istDate(new Date())));
     return Array.from(new Set([...offered, form.academicYear])).sort();
@@ -25,11 +26,11 @@ export function ApplicationDetails({ pack, form, onForm }: ApplicationDetailsPro
   return (
     <section className="card panel" aria-labelledby="app-details">
       <p className="ptitle" id="app-details">
-        Application details
+        {t.details}
       </p>
-      <p className="pdesc">Use exactly what you entered on MahaDBT.</p>
+      <p className="pdesc">{t.detailsIntro}</p>
       <div className="field">
-        <label htmlFor="cat">Category</label>
+        <label htmlFor="cat">{t.category}</label>
         <select id="cat" value={form.category} onChange={set('category')}>
           {pack.categories.map((c) => (
             <option key={c}>{c}</option>
@@ -37,21 +38,23 @@ export function ApplicationDetails({ pack, form, onForm }: ApplicationDetailsPro
         </select>
       </div>
       <div className="field">
-        <label htmlFor="yr">Academic year</label>
+        <label htmlFor="yr">{t.year}</label>
         <select id="yr" value={form.academicYear} onChange={set('academicYear')}>
           {years.map((y) => (
             <option key={y}>{y}</option>
           ))}
         </select>
         <small className="slotnote" style={{ display: 'block', marginTop: 4 }}>
-          {t.evidenceYear(pack.academicYear)}
+          {text.year.evidenceYear(pack.academicYear)}
         </small>
       </div>
       <div className="field">
-        <label htmlFor="typ">Application type</label>
+        <label htmlFor="typ">{t.type}</label>
         <select id="typ" value={form.applicationType} onChange={set('applicationType')}>
-          {APPLICATION_TYPES.map((t) => (
-            <option key={t}>{t}</option>
+          {APPLICATION_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {t.types[type]}
+            </option>
           ))}
         </select>
       </div>

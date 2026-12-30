@@ -1,6 +1,18 @@
 /* Printing and reduced motion. Loaded last so nothing overrides them. */
 
+@page {
+  size: A4;
+  margin: 14mm;
+}
 @media print {
+  .checklist {
+    font-size: 10.5pt;
+  }
+  /* Everything else leaves the layout, so the sheet is the only page. */
+  .top,
+  main > :not(.overlay) {
+    display: none;
+  }
   body * {
     visibility: hidden;
   }

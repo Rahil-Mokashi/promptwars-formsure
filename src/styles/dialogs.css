@@ -86,22 +86,45 @@
 }
 .checklist {
   color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
 }
 .checklist h3 {
   margin: 0 0 4px;
   font-size: 20px;
 }
-.checklist ul {
-  list-style: none;
-  margin: 16px 0;
-  padding: 0;
-}
-.checklist li {
-  display: flex;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line-soft);
+.checklist h4 {
+  margin: 16px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--indigo);
   font-size: 14px;
+}
+.checklist p,
+.checklist ol {
+  margin: 0;
+}
+.checklist ol {
+  padding-left: 20px;
+}
+.sheetfacts {
+  color: var(--ink-soft);
+}
+.sheetchecks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 2px 24px;
+}
+.sheetchecks li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+}
+.sheetdetail {
+  display: block;
+  color: var(--ink-soft);
 }
 .checklist .box {
   width: 18px;
@@ -115,7 +138,33 @@
   font-size: 12px;
   font-weight: 800;
 }
-
+.sheetnames {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sheetnames th,
+.sheetnames td {
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.sheetsign {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 32px;
+}
+.checklist .sheetsign {
+  margin-top: 44px;
+}
+.sheetsign span {
+  border-top: 1px solid var(--ink);
+  padding-top: 4px;
+  font-size: 12px;
+}
+.checklist .disclaimer {
+  margin-top: 14px;
+}
 .confetti-canvas {
   position: fixed;
   inset: 0;

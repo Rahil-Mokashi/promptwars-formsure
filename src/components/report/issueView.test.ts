@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { audit, checkOf, fixed, patchDoc, sample } from '../../test/docs';
 import type { Check } from '../../core/types';
-import { issueView } from './issueView';
+import { textIn } from '../../core/i18n';
+import { issueView as view_ } from './issueView';
+
+const issueView = (check: Check) => view_(check, 'en', textIn('en').report);
 
 const base = checkOf(audit(sample.errorDocuments), 'income-ncl');
 
@@ -26,7 +29,7 @@ describe('issueView', () => {
   });
   it('an advisory is amber, titled from its issue and explains that it is not scored', () => {
     const view = issueView({ ...base, advisory: true });
-    expect(view).toMatchObject({ review: true, badge: 'Advisory', title: `Check manually: ${base.issueTitle.en}` });
+    expect(view).toMatchObject({ review: true, badge: 'Advisory', title: base.issueTitle.en });
     expect(view.note).toMatch(/Not counted in your score/);
   });
 });

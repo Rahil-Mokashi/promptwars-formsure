@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
+import { MergeDialog } from '../components/fix/MergeDialog';
 import { IssueList } from '../components/report/IssueList';
 import { NameSection } from '../components/report/NameSection';
 import { PassedChecks } from '../components/report/PassedChecks';
 import { ScoreCard } from '../components/report/ScoreCard';
+import { ChecklistDialog } from '../components/ready/ChecklistDialog';
 import { YearNotice } from '../components/YearNotice';
-import { RefreshIcon } from '../components/icons';
-import { MergeDialog } from '../components/fix/MergeDialog';
-import { LANGS } from '../components/Header';
-import { PRECHECK_DISCLAIMER, precheckSummary } from '../core/copy';
+import { DownloadIcon, RefreshIcon } from '../components/icons';
 import type { ApplicationForm, AuditReport, DocumentsBySlot, Lang, SchemePack } from '../core/types';
 import { useReduce } from '../hooks/useMotion';
+import { useText } from '../hooks/useText';
 
 /** Props of {@link Report}. */
 export interface ReportProps {
@@ -28,11 +28,40 @@ export interface ReportProps {
   onRecheck: () => void;
 }
 
-/** Fifth screen: the score, every issue with evidence, why and the fix in the chosen language, and the passed checks. */
+/** What comes next: upload again, take a sheet to the college desk, or re-check. Stays in reach while scrolling. */
+function NextSteps({
+  canRecheck,
+  onReupload,
+  onRecheck,
+  onDesk,
+}: Pick<ReportProps, 'canRecheck' | 'onReupload' | 'onRecheck'> & { onDesk: () => void }) {
+  const t = useText().report;
+  return (
+    <div className="actions stickybar">
+      <button className="btn btn-ghost" onClick={onReupload}>
+        {t.reupload}
+      </button>
+      <button className="btn btn-ghost" onClick={onDesk}>
+        <DownloadIcon />
+        {t.desk}
+      </button>
+      <button className="btn btn-primary" onClick={onRecheck}>
+        {canRecheck ? t.recheck : t.fixedReupload}
+        <RefreshIcon />
+      </button>
+    </div>
+  );
+}
+
+/** Fifth screen: the score, every issue with its evidence and fix, the name map with its repair plan, what passed. */
 export function Report(props: ReportProps) {
   const { pack, docs, form, report, lang, canRecheck, onReupload, onRecheck } = props;
-  const [merging, setMerging] = useState(false);
+  const [open, setOpen] = useState<'merge' | 'desk' | null>(null);
+  const t = useText().report;
   const reduce = useReduce();
+  const close = () => {
+    setOpen(null);
+  };
   // Scored issues first, advisory warnings after them.
   const issues = useMemo(
     () =>
@@ -41,22 +70,17 @@ export function Report(props: ReportProps) {
         .sort((a, b) => Number(a.advisory) - Number(b.advisory)),
     [report],
   );
-  const langName = LANGS.find((l) => l.code === lang)?.name ?? 'English';
 
   return (
     <main className="wrap page" id="main" tabIndex={-1}>
-      <h1 className="h2">{precheckSummary(report.passed, report.failed, report.needsReview)}</h1>
+      <h1 className="h2">{t.summary(report.passed, report.failed, report.needsReview)}</h1>
       <p className="sub">
-        {PRECHECK_DISCLAIMER} Each issue shows what FormSure found, why it matters, and how to fix it. Fixes are shown
-        in {langName}.
+        {t.disclaimer} {t.intro}
       </p>
       <YearNotice formYear={form.academicYear} evidenceYear={pack.academicYear} />
       <div className="reportgrid">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <ScoreCard report={report} />
-          <PassedChecks checks={report.checks.filter((c) => c.status === 'pass')} reduce={reduce} />
-        </div>
-        <div className="issues">
+        <ScoreCard report={report} lang={lang} />
+        <section className="issues" aria-label={t.issues}>
           <IssueList
             issues={issues}
             docs={docs}
@@ -64,30 +88,27 @@ export function Report(props: ReportProps) {
             lang={lang}
             reduce={reduce}
             onMerge={() => {
-              setMerging(true);
+              setOpen('merge');
             }}
           />
-          <div className="actions" style={{ marginTop: 8 }}>
-            <button className="btn btn-ghost" onClick={onReupload}>
-              Re-upload documents
-            </button>
-            <button className="btn btn-primary" onClick={onRecheck}>
-              {canRecheck ? 'I’ve fixed these, re-check' : 'I’ve fixed these, re-upload'}
-              <RefreshIcon />
-            </button>
-          </div>
-        </div>
+        </section>
+        <NameSection form={form} docs={docs} pack={pack} lang={lang} />
+        <PassedChecks checks={report.checks.filter((c) => c.status === 'pass')} lang={lang} reduce={reduce} />
       </div>
-      {merging && (
-        <MergeDialog
-          initial={props.incomeFile}
-          onClose={() => {
-            setMerging(false);
-          }}
-          onUse={canRecheck ? undefined : props.onMerged}
-        />
+      <NextSteps
+        canRecheck={canRecheck}
+        onReupload={onReupload}
+        onRecheck={onRecheck}
+        onDesk={() => {
+          setOpen('desk');
+        }}
+      />
+      {open === 'merge' && (
+        <MergeDialog initial={props.incomeFile} onClose={close} onUse={canRecheck ? undefined : props.onMerged} />
       )}
-      <NameSection form={form} docs={docs} pack={pack} lang={lang} />
+      {open === 'desk' && (
+        <ChecklistDialog report={report} form={form} docs={docs} pack={pack} lang={lang} onClose={close} />
+      )}
     </main>
   );
 }

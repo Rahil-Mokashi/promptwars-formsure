@@ -4,7 +4,7 @@ import { CheckList } from '../components/audit/CheckList';
 import { JsonPanel } from '../components/audit/JsonPanel';
 import { ScanPaper } from '../components/audit/ScanPaper';
 import { ThumbStrip } from '../components/audit/ThumbStrip';
-import type { AuditReport, DocumentsBySlot, ReadProgress, SchemePack, SlotId } from '../core/types';
+import type { AuditReport, DocumentsBySlot, Lang, ReadProgress, SchemePack, SlotId } from '../core/types';
 import { useAuditReveal, useScanIndex } from '../hooks/useAuditReveal';
 import { useReduce } from '../hooks/useMotion';
 
@@ -18,13 +18,14 @@ export interface AuditProps {
   fileNames: Partial<Record<SlotId, string>>;
   sample: boolean;
   firstName: string;
+  lang: Lang;
   onReport: () => void;
 }
 
 const pagesLabel = (count: number): string => ` · ${count} ${count === 1 ? 'page' : 'pages'}`;
 
 /** Fourth screen: the scanner moves through the documents while checks are revealed one by one. */
-export function Audit({ pack, report, progress, docs, fileNames, sample, firstName, onReport }: AuditProps) {
+export function Audit({ pack, report, progress, docs, fileNames, sample, firstName, lang, onReport }: AuditProps) {
   const reduce = useReduce();
   const reveal = useAuditReveal(report, reduce);
   const index = useScanIndex({ slots: pack.slots, report, progress, reveal, reduce });
@@ -48,7 +49,7 @@ export function Audit({ pack, report, progress, docs, fileNames, sample, firstNa
         <div>
           <ThumbStrip slots={pack.slots} docs={docs} index={index} allDone={reveal.done} />
           <span className="sr-only" role="status">
-            Scanning {slot.label.en}
+            {slot.label[lang]}
           </span>
           <ScanPaper
             key={index}
@@ -61,7 +62,7 @@ export function Audit({ pack, report, progress, docs, fileNames, sample, firstNa
           />
           <JsonPanel key={`json-${index}`} doc={doc} active={!reveal.done} reduce={reduce} />
         </div>
-        <CheckList report={report} step={reveal.step} progress={progress} reduce={reduce} />
+        <CheckList report={report} step={reveal.step} progress={progress} lang={lang} reduce={reduce} />
       </div>
     </main>
   );

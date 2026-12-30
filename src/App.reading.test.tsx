@@ -205,6 +205,7 @@ describe('Audit screen while reading', () => {
         fileNames={{}}
         sample={false}
         firstName="Aarav"
+        lang="en"
         onReport={() => undefined}
       />,
     );

@@ -23,7 +23,7 @@ describe('reduced-motion sample flow', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: 'Pre-check complete — 1 passed, 1 need fixing, 0 couldn’t be verified.',
+        name: 'Pre-check complete — 1 passed, 1 needs fixing, 0 couldn’t be verified.',
       }),
     ).toBeInTheDocument();
     // One scored failure plus two advisory warnings (income certificate year, marksheet name), shown but not scored.

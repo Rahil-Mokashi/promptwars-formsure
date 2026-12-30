@@ -23,7 +23,7 @@ describe('landing', () => {
       within(strip)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['8 checks', '3 languages', '0 files stored']);
+    ).toEqual(['Up to 8 checks', '3 languages', '0 files stored']);
   });
 });
 

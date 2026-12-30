@@ -1,6 +1,7 @@
 import { m } from 'framer-motion';
 import { useId } from 'react';
 import { useCountUp, useReduce } from '../hooks/useMotion';
+import { useText } from '../hooks/useText';
 import { EASE } from './motionProps';
 
 /** Circumference of the ring (2 * pi * r with r = 54). */
@@ -30,6 +31,7 @@ export interface RingProps {
 
 /** Readiness ring: the arc draws in with a gradient stroke and the number counts up (both off with reduced motion). */
 export function Ring({ pct, counts }: RingProps) {
+  const t = useText().report;
   const reduce = useReduce();
   const count = useCountUp(pct, reduce);
   const id = useId().replace(/:/g, '');
@@ -39,7 +41,12 @@ export function Ring({ pct, counts }: RingProps) {
   const [from, to] = full ? GRADIENT.green : GRADIENT.amber;
 
   return (
-    <div className="ring" role="img" aria-label={`${pct}% ready`} aria-describedby={counts ? descriptionId : undefined}>
+    <div
+      className="ring"
+      role="img"
+      aria-label={`${t.score}: ${pct}%`}
+      aria-describedby={counts ? descriptionId : undefined}
+    >
       <svg width="180" height="180" viewBox="0 0 132 132" aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
@@ -61,12 +68,12 @@ export function Ring({ pct, counts }: RingProps) {
       </svg>
       {counts && (
         <span className="sr-only" id={descriptionId}>
-          {counts.passed} passed, {counts.failed} failed, {counts.needsReview} could not be verified.
+          {t.summary(counts.passed, counts.failed, counts.needsReview)}
         </span>
       )}
       <div className="ringnum" aria-hidden="true" style={full ? { fontSize: FULL_FONT_PX } : undefined}>
         <div>
-          {count}%<small>Ready</small>
+          {count}%<small>{t.ready}</small>
         </div>
       </div>
     </div>

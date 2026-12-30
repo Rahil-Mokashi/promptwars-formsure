@@ -5,6 +5,7 @@ import { PackDialog } from '../components/scheme/PackDialog';
 import { RequiredDocs } from '../components/scheme/RequiredDocs';
 import { YearNotice } from '../components/YearNotice';
 import { SchemeCards } from '../components/scheme/SchemeCards';
+import { useText } from '../hooks/useText';
 import type { ApplicationForm, Lang, SchemePack } from '../core/types';
 
 /** Props of {@link Scheme}. */
@@ -26,13 +27,12 @@ export interface SchemeProps {
 /** Second screen: choose the scheme, confirm the application details, see the documents it needs. */
 export function Scheme({ pack, packs, sampleMode, onSelectPack, lang, form, onForm, onBack, onNext }: SchemeProps) {
   const [packOpen, setPackOpen] = useState(false);
+  const t = useText().shell;
 
   return (
     <main className="wrap page" id="main" tabIndex={-1}>
-      <h1 className="h2">Which scholarship are you applying for?</h1>
-      <p className="sub">
-        FormSure loads that scheme’s rules. MahaDBT is the first scheme pack; new forms are added as new packs.
-      </p>
+      <h1 className="h2">{t.scheme.title}</h1>
+      <p className="sub">{t.scheme.intro}</p>
       <SchemeCards
         packs={packs}
         selectedId={pack.id}
@@ -55,12 +55,12 @@ export function Scheme({ pack, packs, sampleMode, onSelectPack, lang, form, onFo
           }}
         />
       )}
-      <div className="actions">
+      <div className="actions stickybar">
         <button className="btn btn-ghost" onClick={onBack}>
-          Back
+          {t.back}
         </button>
         <button className="btn btn-primary" onClick={onNext}>
-          Continue to upload
+          {t.scheme.next}
           <ArrowIcon />
         </button>
       </div>

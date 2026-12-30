@@ -16,7 +16,7 @@ export interface SlotGridProps {
 /** One card per document slot of the chosen scheme. */
 export function SlotGrid({ pack, lang, sample, files, slotStates, retrying, onFile, onRetry }: SlotGridProps) {
   return (
-    <div className="slots" style={{ gridColumn: 'span 2' }}>
+    <div className="slots">
       {pack.slots.map((slot, i) => (
         <SlotCard
           key={slot.id}

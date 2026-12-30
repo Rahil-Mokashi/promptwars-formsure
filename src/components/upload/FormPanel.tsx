@@ -19,7 +19,7 @@ export interface FormPanelProps {
 export function FormPanel({ form, errors, readOnly, onForm }: FormPanelProps) {
   const t = useText().upload;
   return (
-    <section className="card panel" aria-labelledby="as-entered">
+    <section className="card panel formpanel" aria-labelledby="as-entered">
       <p className="ptitle" id="as-entered">
         {t.entered}
       </p>

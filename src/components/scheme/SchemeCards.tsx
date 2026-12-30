@@ -1,16 +1,16 @@
 import { m } from 'framer-motion';
 import type { SchemePack } from '../../core/types';
 import { useReduce } from '../../hooks/useMotion';
+import { useText } from '../../hooks/useText';
 import { fadeUp } from '../motionProps';
 
 const STAGGER_S = 0.07;
-const LOCKED_TITLE = 'The sample applicant is an OBC student. Choose "Start my check" to pick another scheme.';
 
 interface CardDef {
   key: string;
   name: string;
   portal: string;
-  pill: string;
+  pill: 'ready' | 'soon' | 'builder';
   /** Id of the scheme pack this card selects, or null for a card that is not a pack. */
   packId: string | null;
   /** Clicking opens the "how packs work" dialog. */
@@ -23,7 +23,7 @@ const OTHER_CARDS: readonly CardDef[] = [
     key: 'vjnt',
     name: 'Post-Matric Scholarship for VJNT students',
     portal: 'MahaDBT',
-    pill: 'Coming soon',
+    pill: 'soon',
     packId: null,
     opens: false,
   },
@@ -31,7 +31,7 @@ const OTHER_CARDS: readonly CardDef[] = [
     key: 'freeship',
     name: 'Tuition and exam fees (Freeship)',
     portal: 'MahaDBT',
-    pill: 'Coming soon',
+    pill: 'soon',
     packId: null,
     opens: false,
   },
@@ -39,7 +39,7 @@ const OTHER_CARDS: readonly CardDef[] = [
     key: 'add',
     name: 'Add a new scheme',
     portal: 'Pack builder: AI drafts rules from official guidelines, you verify',
-    pill: 'Pack builder',
+    pill: 'builder',
     packId: null,
     opens: true,
   },
@@ -69,6 +69,8 @@ interface SchemeCardProps {
 
 /** One scheme card: selected, selectable, locked (sample mode), or not available yet. */
 function SchemeCard({ card, index, selected, locked, reduce, onClick }: SchemeCardProps) {
+  const t = useText().shell.scheme;
+  const pill = { ready: t.ready, soon: t.soon, builder: 'Pack builder' }[card.pill];
   const live = card.packId !== null && !locked;
   return (
     <m.button
@@ -76,15 +78,13 @@ function SchemeCard({ card, index, selected, locked, reduce, onClick }: SchemeCa
       aria-pressed={card.packId !== null ? selected : false}
       aria-disabled={!live && !card.opens}
       aria-haspopup={card.opens ? 'dialog' : undefined}
-      title={locked ? LOCKED_TITLE : undefined}
+      title={locked ? t.lockedTitle : undefined}
       onClick={onClick}
       {...fadeUp(reduce, index * STAGGER_S)}
     >
       <span className="sname">{card.name}</span>
       <span className="sportal">{card.portal}</span>
-      <span className={`pill ${card.packId !== null ? 'pill-on' : 'pill-off'}`}>
-        {locked ? 'Sample is OBC' : card.pill}
-      </span>
+      <span className={`pill ${card.packId !== null ? 'pill-on' : 'pill-off'}`}>{locked ? t.locked : pill}</span>
     </m.button>
   );
 }
@@ -97,7 +97,7 @@ export function SchemeCards({ packs, selectedId, sampleMode, onSelect, onOpenPac
       key: p.id,
       name: p.name,
       portal: p.portal,
-      pill: 'Scheme pack ready',
+      pill: 'ready' as const,
       packId: p.id,
       opens: false,
     })),

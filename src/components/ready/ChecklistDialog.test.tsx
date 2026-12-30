@@ -1,17 +1,18 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { audit } from '../../services/api';
+import { audit, pack } from '../../services/api';
 import { NOW, sample } from '../../test/docs';
 import { ChecklistDialog } from './ChecklistDialog';
 
+const rest = { docs: sample.errorDocuments, pack, lang: 'en' as const, onClose: () => undefined };
 const report = audit(sample.form, sample.errorDocuments, undefined, NOW);
 
 afterEach(() => vi.restoreAllMocks());
 
 describe('ChecklistDialog', () => {
   it('lists every check with the applicant and readiness', () => {
-    render(<ChecklistDialog report={report} form={sample.form} onClose={() => undefined} />);
+    render(<ChecklistDialog report={report} form={sample.form} {...rest} />);
     expect(screen.getByRole('dialog', { name: /checklist for college desk/i })).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`Readiness ${report.readiness}%`))).toBeInTheDocument();
     for (const check of report.checks) expect(screen.getByText(check.label.en, { exact: false })).toBeInTheDocument();
@@ -20,7 +21,7 @@ describe('ChecklistDialog', () => {
 
   it('prints the checklist', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    render(<ChecklistDialog report={report} form={sample.form} onClose={() => undefined} />);
+    render(<ChecklistDialog report={report} form={sample.form} {...rest} />);
     await userEvent.setup().click(screen.getByRole('button', { name: /print or save as pdf/i }));
     expect(print).toHaveBeenCalledOnce();
   });
@@ -35,7 +36,7 @@ describe('ChecklistDialog', () => {
     const revoke = vi.fn();
     URL.revokeObjectURL = revoke;
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    render(<ChecklistDialog report={report} form={sample.form} onClose={() => undefined} />);
+    render(<ChecklistDialog report={report} form={sample.form} {...rest} />);
     await userEvent
       .setup({ advanceTimers: vi.advanceTimersByTime })
       .click(screen.getByRole('button', { name: /download as text/i }));

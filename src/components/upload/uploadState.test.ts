@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ApplicationForm } from '../../core/types';
-import { canRunCheck, isFilledIn } from './uploadState';
+import { canRunCheck, missingInputs } from './uploadState';
 
 const form: ApplicationForm = {
   fullName: 'Aarav Patil',
@@ -11,12 +11,15 @@ const form: ApplicationForm = {
 };
 const ready = { validating: false, isSample: false, form, fileCount: 1, liveAvailable: true, consent: true };
 
-describe('isFilledIn', () => {
-  it('needs a name, a date of birth and at least one file', () => {
-    expect(isFilledIn(form, 1)).toBe(true);
-    expect(isFilledIn({ ...form, fullName: '  ' }, 1)).toBe(false);
-    expect(isFilledIn({ ...form, dateOfBirth: '' }, 1)).toBe(false);
-    expect(isFilledIn(form, 0)).toBe(false);
+describe('missingInputs', () => {
+  it('lists what a live applicant still has to add', () => {
+    expect(missingInputs(form, 1, true)).toEqual([]);
+    expect(missingInputs({ ...form, fullName: '  ', dateOfBirth: '' }, 0, false)).toEqual([
+      'name',
+      'dob',
+      'file',
+      'consent',
+    ]);
   });
 });
 

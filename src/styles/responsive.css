@@ -4,19 +4,6 @@
   .how {
     grid-template-columns: 1fr;
   }
-  .issues {
-    grid-column: auto;
-  }
-  .stack {
-    height: 420px;
-  }
-  .doc {
-    width: 250px;
-  }
-  .doc-front {
-    width: 270px;
-    left: 8%;
-  }
 }
 
 @media (max-width: 640px) {
@@ -112,5 +99,51 @@
   }
   .nmempty {
     display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Score, then what to fix, then the names, then what passed: the same order as in the document. */
+  .reportgrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'score' 'issues' 'names' 'passed';
+    grid-template-rows: none;
+  }
+  .uploadgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .formpanel {
+    position: static;
+  }
+}
+@media (max-width: 700px) {
+  .issue-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding: 16px;
+  }
+  .sev {
+    justify-self: start;
+  }
+  .itext {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .stickybar {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .stickybar .btn {
+    min-width: 0;
+    padding: 6px 12px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .stickybar .btn-ghost svg {
+    display: none;
+  }
+  .panel {
+    padding: 18px 16px;
   }
 }

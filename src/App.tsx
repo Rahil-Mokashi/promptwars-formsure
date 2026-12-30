@@ -1,5 +1,6 @@
 import { AnimatePresence, m } from 'framer-motion';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
+import { ScreenFrame } from './components/ScreenFrame';
 import { textIn } from './core/i18n';
 import { maskAadhaar } from './core/mask';
 import type { AuditReport, SlotId } from './core/types';
@@ -106,6 +107,7 @@ function AuditScreen({ flow, report }: { flow: Flow; report: AuditReport | null 
       docs={flow.docs}
       fileNames={fileNamesOf(flow)}
       sample={!!flow.sample}
+      lang={flow.lang}
       firstName={flow.form.fullName.trim().split(/\s+/)[0] ?? ''}
       onReport={() => {
         flow.go(allClear ? 'ready' : 'report');
@@ -149,7 +151,18 @@ function currentScreen(flow: Flow): ReactNode {
         )
       );
     case 'ready':
-      return report && <Ready report={report} form={flow.form} onRestart={flow.restart} />;
+      return (
+        report && (
+          <Ready
+            report={report}
+            docs={flow.docs}
+            pack={flow.pack}
+            lang={flow.lang}
+            form={flow.form}
+            onRestart={flow.restart}
+          />
+        )
+      );
   }
 }
 
@@ -158,6 +171,8 @@ export function App() {
   const reduce = useReduce();
   const flow = useFlow();
   const body = currentScreen(flow);
+  const startedRef = useRef(false);
+  const framed = <ScreenFrame startedRef={startedRef}>{body}</ScreenFrame>;
   const text = useMemo(() => textIn(flow.lang), [flow.lang]);
 
   return (
@@ -172,7 +187,7 @@ export function App() {
           }}
         />
         {reduce ? (
-          <div key={flow.screen}>{body}</div>
+          <div key={flow.screen}>{framed}</div>
         ) : (
           <AnimatePresence mode="wait">
             <m.div
@@ -182,7 +197,7 @@ export function App() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: PAGE_FADE_S, ease: EASE }}
             >
-              {body}
+              {framed}
             </m.div>
           </AnimatePresence>
         )}

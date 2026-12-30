@@ -1,7 +1,7 @@
 import { ArrowIcon } from '../components/icons';
 import { FormPanel } from '../components/upload/FormPanel';
 import { SlotGrid } from '../components/upload/SlotGrid';
-import { canRunCheck } from '../components/upload/uploadState';
+import { canRunCheck, missingInputs } from '../components/upload/uploadState';
 import { UploadNotices } from '../components/upload/UploadNotices';
 import type { ApplicationForm, Lang, SampleResponse, SchemePack, SlotId, SlotReadState } from '../core/types';
 import { useText } from '../hooks/useText';
@@ -49,6 +49,9 @@ export function Upload(props: UploadProps) {
     consent: props.consent,
   });
 
+  const live = sample === null && props.liveAvailable;
+  const missing = live ? missingInputs(form, Object.keys(files).length, props.consent) : [];
+
   return (
     <main className="wrap page" id="main" tabIndex={-1}>
       <h1 className="h2">{t.title}</h1>
@@ -56,7 +59,7 @@ export function Upload(props: UploadProps) {
         {t.intro}
         {sample && ` ${t.sample}`}
       </p>
-      <div className="grid2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' }}>
+      <div className="uploadgrid">
         <SlotGrid
           pack={pack}
           lang={lang}
@@ -76,7 +79,12 @@ export function Upload(props: UploadProps) {
         onConsent={props.onConsent}
         error={props.error}
       />
-      <div className="actions">
+      {missing.length > 0 && !canRun && (
+        <p className="slotnote missing">
+          {t.missing} {missing.map((m) => t.needs[m]).join(', ')}.
+        </p>
+      )}
+      <div className="actions stickybar">
         <button className="btn btn-ghost" onClick={props.onBack}>
           {t.back}
         </button>

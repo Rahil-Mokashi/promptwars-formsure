@@ -2,10 +2,18 @@
 
 .reportgrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr);
+  grid-template-areas: 'score issues' 'passed issues' 'names names';
+  grid-template-rows: auto 1fr auto;
   gap: 24px;
   margin-top: 28px;
   align-items: start;
+}
+.ringcard {
+  grid-area: score;
+}
+.passed {
+  grid-area: passed;
 }
 .ringcard {
   padding: 28px;
@@ -75,7 +83,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  grid-column: span 2;
+  grid-area: issues;
 }
 .issue {
   overflow: hidden;
@@ -207,7 +215,7 @@
   font-weight: 600;
 }
 .skipnote {
-  margin-top: 16px;
+  margin: 16px 0 0;
   border: 1px dashed var(--line-strong);
   border-radius: 12px;
   padding: 12px 14px;
@@ -520,7 +528,20 @@
   line-height: 1.55;
 }
 .namegrid {
+  grid-area: names;
   display: grid;
   gap: 24px;
-  margin-top: 24px;
+  min-width: 0;
+}
+.stat-good b {
+  color: var(--green);
+}
+.stat-bad b {
+  color: var(--red);
+}
+.stat-unsure b {
+  color: var(--amber);
+}
+.itext {
+  min-width: 0;
 }
