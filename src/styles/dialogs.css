@@ -130,3 +130,112 @@
   padding: 32px;
   text-align: center;
 }
+
+/* ---- Merge and fit-to-size tools ---- */
+
+.toolintro {
+  margin: 0;
+}
+.mergelist {
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  counter-reset: file;
+}
+.mergelist li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  counter-increment: file;
+}
+.mergelist li::before {
+  content: counter(file);
+  font-weight: 800;
+  color: var(--indigo);
+  min-width: 18px;
+}
+.mergename {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mergename small {
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.mergeempty {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 12px;
+  text-align: center;
+}
+.iconbtn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-mid);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+  flex: none;
+}
+.iconbtn:hover:not(:disabled) {
+  background: var(--indigo-wash);
+}
+.iconbtn:disabled {
+  color: var(--line-strong);
+  cursor: default;
+}
+.toolresult {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--green-line);
+  border-radius: 12px;
+  background: var(--green-tint);
+  line-height: 1.55;
+  font-size: 15px;
+}
+.toolresult p {
+  margin: 0 0 12px;
+}
+.toolfield {
+  margin: 18px 0 10px;
+  max-width: 220px;
+}
+.toolrun {
+  margin-top: 16px;
+}
+.toolnote {
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.linkbtn {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--indigo);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.fixbtn {
+  display: flex;
+  margin-top: 14px;
+}

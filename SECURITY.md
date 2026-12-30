@@ -47,6 +47,10 @@ FormSure stores no document data anywhere: no server, no database, and no `local
 | Vulnerable or malicious dependencies             | CI runs `npm audit --audit-level=high` and Dependabot opens weekly update PRs. A transitive `@grpc/grpc-js` advisory (pulled in by Firebase's unused Firestore) is cleared with an npm `overrides` entry                                                                                                                                                | `.github/workflows/ci.yml`, `.github/dependabot.yml`, `package.json`                                                                                             |
 | Stale build tooling                              | Node 22 is pinned for local runs and CI                                                                                                                                                                                                                                                                                                                 | `.nvmrc`, `package.json` (`engines`)                                                                                                                             |
 
+## Tools that change files
+
+The merge and fit-to-size tools (`src/services/pdfTools.ts`, `src/services/fitToSize.ts`) work in memory in the browser and make no network request with a file; `e2e/repair-tools.spec.ts` merges two files while recording every request. The result is only downloaded, or placed in the slot when the applicant asks. A merged PDF goes through the same checks as any upload.
+
 ## Known gaps
 
 - **App Check only protects the quota once enforcement is switched on in the Firebase console**; reCAPTCHA is probabilistic, not a guarantee.

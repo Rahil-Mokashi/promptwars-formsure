@@ -58,8 +58,8 @@ function UploadScreen({ flow }: { flow: Flow }) {
       form={flow.form}
       onForm={flow.setForm}
       files={flow.files}
-      onFile={(slot, file) => {
-        void flow.onFile(slot, file);
+      onFile={(slot, file, prepared) => {
+        void flow.onFile(slot, file, prepared);
       }}
       slotStates={flow.reader.slotStates}
       retrying={flow.reader.retrying}
@@ -124,6 +124,11 @@ function currentScreen(flow: Flow): ReactNode {
             report={report}
             lang={flow.lang}
             canRecheck={!!flow.sample}
+            incomeFile={flow.files.income_certificate}
+            onMerged={(file) => {
+              void flow.onFile('income_certificate', file);
+              flow.go('upload');
+            }}
             onReupload={() => {
               flow.go('upload');
             }}

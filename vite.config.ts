@@ -6,6 +6,7 @@ const vendor = (id: string): string | undefined => {
   if (!id.includes('node_modules')) return undefined;
   if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
   if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return 'framer-motion';
+  if (/node_modules\/(pdf-lib|@pdf-lib|pako)\//.test(id)) return 'pdf-lib';
   if (/node_modules\/(@firebase|firebase)\//.test(id)) return 'firebase';
   return undefined;
 };

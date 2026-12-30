@@ -9,7 +9,7 @@ export interface SlotGridProps {
   files: Partial<Record<SlotId, File>>;
   slotStates: Partial<Record<SlotId, SlotReadState>>;
   retrying: boolean;
-  onFile: (slot: SlotId, file: File | undefined) => void;
+  onFile: (slot: SlotId, file: File | undefined, prepared?: boolean) => void;
   onRetry: (slot: SlotId) => void;
 }
 
@@ -27,8 +27,9 @@ export function SlotGrid({ pack, lang, sample, files, slotStates, retrying, onFi
           sampleFile={sample?.files[slot.id]}
           state={slotStates[slot.id]}
           retrying={retrying}
-          onFile={(file) => {
-            onFile(slot.id, file);
+          canMerge={slot.accepts.length > 1}
+          onFile={(file, prepared) => {
+            onFile(slot.id, file, prepared);
           }}
           onRetry={() => {
             onRetry(slot.id);

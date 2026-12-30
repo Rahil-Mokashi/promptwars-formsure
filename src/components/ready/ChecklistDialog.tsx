@@ -1,5 +1,6 @@
 import { PRECHECK_DISCLAIMER } from '../../core/copy';
 import type { ApplicationForm, AuditReport, CheckStatus } from '../../core/types';
+import { downloadBlob } from '../../services/download';
 import { Modal } from '../Modal';
 
 const TEXT_MARK: Record<CheckStatus, string> = { pass: 'x', fail: '!', needs_review: '?', not_evaluated: '-' };
@@ -17,17 +18,7 @@ function downloadText(report: AuditReport, form: ApplicationForm): void {
     '',
     PRECHECK_DISCLAIMER,
   ];
-  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'formsure-checklist.txt';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Revoke after the click has been handled; revoking at once cancels the download in some browsers.
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 0);
+  downloadBlob(new Blob([lines.join('\n')], { type: 'text/plain' }), 'formsure-checklist.txt');
 }
 
 /** Props of {@link ChecklistDialog}. */

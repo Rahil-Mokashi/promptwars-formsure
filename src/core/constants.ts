@@ -73,5 +73,8 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 /** Key under which the limiter keeps call timestamps (numbers only) in sessionStorage. */
 export const LIMITER_STORAGE_KEY = 'formsure.limiter.v1';
 
+/** File size the portal or a college may ask for, in KB. Reported by a college notice and a guide, not confirmed. */
+export const PORTAL_TARGET_KB = 250;
+
 /** Bytes in a kilobyte, for showing file sizes. */
 export const BYTES_PER_KB = 1024;

@@ -6,6 +6,7 @@ import { FileIcon } from '../icons';
 import { fadeUp } from '../motionProps';
 import { shownFile, type ShownFile } from './slotFile';
 import { SlotStatus } from './SlotStatus';
+import { SlotTools } from './SlotTools';
 
 const STAGGER_DELAY_S = 0.12;
 const STAGGER_STEP_S = 0.06;
@@ -22,7 +23,10 @@ export interface SlotCardProps {
   sampleFile: ShownFile | undefined;
   state: SlotReadState | undefined;
   retrying: boolean;
-  onFile: (file: File | undefined) => void;
+  /** This slot needs two certificates in one PDF, so it offers the merge tool. */
+  canMerge: boolean;
+  /** `prepared` marks a file FormSure made itself, which is kept as it is. */
+  onFile: (file: File | undefined, prepared?: boolean) => void;
   onRetry: () => void;
 }
 
@@ -45,7 +49,8 @@ function FilePicker({ slot, hasFile, onFile }: { slot: SlotDef; hasFile: boolean
 }
 
 /** One document slot: its name, the file chosen, reading state, and the file input (not in sample mode). */
-export function SlotCard({ slot, index, lang, file, sampleFile, state, retrying, onFile, onRetry }: SlotCardProps) {
+export function SlotCard(props: SlotCardProps) {
+  const { slot, index, lang, file, sampleFile, state, retrying, onFile, onRetry } = props;
   const reduce = useReduce();
   const n = slotNames(slot, lang);
   const shown = shownFile(sampleFile, file);
@@ -69,6 +74,7 @@ export function SlotCard({ slot, index, lang, file, sampleFile, state, retrying,
       </div>
       <SlotStatus state={state} hasFile={shown !== null} retrying={retrying} reduce={reduce} onRetry={onRetry} />
       {sampleFile === undefined && <FilePicker slot={slot} hasFile={file !== undefined} onFile={onFile} />}
+      {sampleFile === undefined && <SlotTools file={file} canMerge={props.canMerge} onUse={onFile} />}
     </m.div>
   );
 }

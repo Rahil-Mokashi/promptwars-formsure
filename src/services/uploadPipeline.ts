@@ -55,7 +55,8 @@ export const browserImageTools: ImageTools = {
   },
 };
 
-const readAllBytes = (file: Blob): Promise<Uint8Array> =>
+/** Every byte of a file. */
+export const readAllBytes = (file: Blob): Promise<Uint8Array<ArrayBuffer>> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {

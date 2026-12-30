@@ -49,7 +49,7 @@ export interface Flow {
   go: (screen: Screen) => void;
   trySample: () => void;
   start: () => void;
-  onFile: (slotId: SlotId, file: File | undefined) => Promise<void>;
+  onFile: (slotId: SlotId, file: File | undefined, prepared?: boolean) => Promise<void>;
   run: () => Promise<void>;
   recheck: () => void;
   restart: () => void;

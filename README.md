@@ -85,6 +85,14 @@ flowchart LR
 
 **Try sample applicant** runs the same engine on fictional data with no network and no Firebase config: **50 %** with 1 scored issue (income + non-creamy layer merged PDF) plus 2 advisory warnings (an income certificate from last financial year, and a marksheet that says _Arav_ where the form says _Aarav_), then **100 %** with 7 of 8 checks green after "I've fixed these, re-check" (under evidence-gated rules where only verified rules with official or college-notice evidence are evaluated).
 
+## Fix it in the app
+
+- **Name map and repair plan** (report screen). Every place your name is written, part by part, with the differing letters marked. The plan lists the fewest corrections that make the names agree, all at once. It explains the result and never changes a rule or the score.
+- **Merge into one PDF.** The income slot and the "one PDF" issue open a tool that joins PDFs and images into one PDF ([pdf-lib](https://pdf-lib.js.org), loaded only when opened). PDF pages are copied, not recompressed. Merging can break a certificate's digital signature, so keep the originals.
+- **Fit to size.** Makes an image fit a chosen limit by searching for the best JPEG quality, then a smaller size, and says so when it cannot stay readable. The suggested 250 KB is reported by a college notice and a guide; FormSure has not confirmed it.
+
+The merge and size tools run on the device and upload nothing.
+
 ## The 8 rules
 
 Each rule carries a register status:

@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { IssueCard } from '../components/report/IssueCard';
+import { IssueList } from '../components/report/IssueList';
 import { NameSection } from '../components/report/NameSection';
 import { PassedChecks } from '../components/report/PassedChecks';
 import { ScoreCard } from '../components/report/ScoreCard';
 import { YearNotice } from '../components/YearNotice';
 import { RefreshIcon } from '../components/icons';
+import { MergeDialog } from '../components/fix/MergeDialog';
 import { LANGS } from '../components/Header';
 import { PRECHECK_DISCLAIMER, precheckSummary } from '../core/copy';
-import { previewFor } from '../core/preview';
 import type { ApplicationForm, AuditReport, DocumentsBySlot, Lang, SchemePack } from '../core/types';
 import { useReduce } from '../hooks/useMotion';
 
@@ -20,12 +20,18 @@ export interface ReportProps {
   lang: Lang;
   /** Sample mode can re-check with the fixed documents; live mode goes back to upload. */
   canRecheck: boolean;
+  /** The file in the income slot (live mode), offered first when merging. */
+  incomeFile: File | undefined;
+  /** Puts a merged PDF in the income slot and returns to the upload screen. */
+  onMerged: (file: File) => void;
   onReupload: () => void;
   onRecheck: () => void;
 }
 
 /** Fifth screen: the score, every issue with evidence, why and the fix in the chosen language, and the passed checks. */
-export function Report({ pack, docs, form, report, lang, canRecheck, onReupload, onRecheck }: ReportProps) {
+export function Report(props: ReportProps) {
+  const { pack, docs, form, report, lang, canRecheck, onReupload, onRecheck } = props;
+  const [merging, setMerging] = useState(false);
   const reduce = useReduce();
   // Scored issues first, advisory warnings after them.
   const issues = useMemo(
@@ -35,8 +41,6 @@ export function Report({ pack, docs, form, report, lang, canRecheck, onReupload,
         .sort((a, b) => Number(a.advisory) - Number(b.advisory)),
     [report],
   );
-  const passed = useMemo(() => report.checks.filter((c) => c.status === 'pass'), [report]);
-  const [open, setOpen] = useState<string>(issues[0]?.ruleId ?? '');
   const langName = LANGS.find((l) => l.code === lang)?.name ?? 'English';
 
   return (
@@ -50,23 +54,19 @@ export function Report({ pack, docs, form, report, lang, canRecheck, onReupload,
       <div className="reportgrid">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <ScoreCard report={report} />
-          <PassedChecks checks={passed} reduce={reduce} />
+          <PassedChecks checks={report.checks.filter((c) => c.status === 'pass')} reduce={reduce} />
         </div>
         <div className="issues">
-          {issues.map((check, i) => (
-            <IssueCard
-              key={check.ruleId}
-              check={check}
-              index={i}
-              lang={lang}
-              open={open === check.ruleId}
-              reduce={reduce}
-              preview={previewFor(check, docs, pack)}
-              onToggle={() => {
-                setOpen(open === check.ruleId ? '' : check.ruleId);
-              }}
-            />
-          ))}
+          <IssueList
+            issues={issues}
+            docs={docs}
+            pack={pack}
+            lang={lang}
+            reduce={reduce}
+            onMerge={() => {
+              setMerging(true);
+            }}
+          />
           <div className="actions" style={{ marginTop: 8 }}>
             <button className="btn btn-ghost" onClick={onReupload}>
               Re-upload documents
@@ -78,6 +78,15 @@ export function Report({ pack, docs, form, report, lang, canRecheck, onReupload,
           </div>
         </div>
       </div>
+      {merging && (
+        <MergeDialog
+          initial={props.incomeFile}
+          onClose={() => {
+            setMerging(false);
+          }}
+          onUse={canRecheck ? undefined : props.onMerged}
+        />
+      )}
       <NameSection form={form} docs={docs} pack={pack} lang={lang} />
     </main>
   );

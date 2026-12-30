@@ -6,6 +6,7 @@ import type { FlowAction } from './flowReducer';
 
 /**
  * Checks and cleans a chosen file before it is kept (size, type, magic bytes), and counts the files still being checked.
+ * A file FormSure made itself from an already checked one (`prepared`) is kept as it is, so it is not re-encoded.
  * @param invalidate forgets what was read from the slot's previous file
  */
 export function useFileIntake(
@@ -16,7 +17,7 @@ export function useFileIntake(
   const [checking, setChecking] = useState(0);
 
   const onFile = useCallback(
-    async (slotId: SlotId, file: File | undefined) => {
+    async (slotId: SlotId, file: File | undefined, prepared = false) => {
       if (!file) {
         invalidate(slotId);
         dispatch({ type: 'SET_FILE', slotId, file: undefined });
@@ -28,13 +29,13 @@ export function useFileIntake(
           .filter(([id]) => id !== slotId)
           .map(([, f]) => f.size);
         const batch = batchProblem([...others, file.size]);
-        const prepared = batch ? { error: batch } : await prepareUpload(file);
-        if (!prepared.file) {
-          dispatch({ type: 'FILE_REJECTED', message: prepared.error });
+        const checked = batch ? { error: batch } : prepared ? { file } : await prepareUpload(file);
+        if (!checked.file) {
+          dispatch({ type: 'FILE_REJECTED', message: checked.error });
           return;
         }
         invalidate(slotId);
-        dispatch({ type: 'SET_FILE', slotId, file: prepared.file });
+        dispatch({ type: 'SET_FILE', slotId, file: checked.file });
       } finally {
         setChecking((n) => n - 1);
       }

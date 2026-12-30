@@ -15,7 +15,7 @@ export interface UploadProps {
   form: ApplicationForm;
   onForm: (form: ApplicationForm) => void;
   files: Partial<Record<SlotId, File>>;
-  onFile: (slot: SlotId, file: File | undefined) => void;
+  onFile: (slot: SlotId, file: File | undefined, prepared?: boolean) => void;
   /** Per-slot reading / failed state from live reading. */
   slotStates: Partial<Record<SlotId, SlotReadState>>;
   /** True while a single-file retry runs (other retries wait). */

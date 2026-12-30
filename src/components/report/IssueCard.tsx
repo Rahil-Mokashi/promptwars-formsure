@@ -20,6 +20,8 @@ export interface IssueCardProps {
   preview: Preview | null;
   reduce: boolean;
   onToggle: () => void;
+  /** Opens the merge tool, offered on the "one PDF" issue. */
+  onMerge: () => void;
 }
 
 /** The part of a card that opens and closes: animated in height, or simply shown or hidden with reduced motion. */
@@ -44,7 +46,7 @@ function Collapse({ open, reduce, children }: { open: boolean; reduce: boolean; 
 }
 
 /** One issue: a failed check, or one that could not be verified (amber, with an icon and the words "Couldn't verify"). */
-export function IssueCard({ check, index, lang, open, preview, reduce, onToggle }: IssueCardProps) {
+export function IssueCard({ check, index, lang, open, preview, reduce, onToggle, onMerge }: IssueCardProps) {
   const view = issueView(check, lang);
   return (
     <m.article
@@ -69,7 +71,7 @@ export function IssueCard({ check, index, lang, open, preview, reduce, onToggle 
         <ChevronIcon open={open} reduce={reduce} />
       </button>
       <Collapse open={open} reduce={reduce}>
-        <IssueBody check={check} lang={lang} preview={preview} reduce={reduce} />
+        <IssueBody onMerge={onMerge} check={check} lang={lang} preview={preview} reduce={reduce} />
       </Collapse>
     </m.article>
   );
