@@ -4,6 +4,7 @@ import { textIn } from './core/i18n';
 import { maskAadhaar } from './core/mask';
 import type { AuditReport, SlotId } from './core/types';
 import { useFlow, type Flow } from './hooks/useFlow';
+import { RedactDialog } from './components/upload/RedactDialog';
 import { EASE } from './components/motionProps';
 import { useReduce } from './hooks/useMotion';
 import { TextContext } from './hooks/useText';
@@ -51,34 +52,45 @@ function SchemeScreen({ flow }: { flow: Flow }) {
 /** The upload screen, wired to the flow. */
 function UploadScreen({ flow }: { flow: Flow }) {
   return (
-    <Upload
-      pack={flow.pack}
-      lang={flow.lang}
-      sample={flow.sample}
-      form={flow.form}
-      onForm={flow.setForm}
-      files={flow.files}
-      onFile={(slot, file, prepared) => {
-        void flow.onFile(slot, file, prepared);
-      }}
-      slotStates={flow.reader.slotStates}
-      retrying={flow.reader.retrying}
-      onRetry={(slot) => {
-        void flow.reader.retry(slot);
-      }}
-      error={flow.error}
-      formErrors={flow.formErrors}
-      validating={flow.validating}
-      consent={flow.consent}
-      onConsent={flow.setConsent}
-      liveAvailable={flow.liveAvailable}
-      onBack={() => {
-        flow.go('scheme');
-      }}
-      onRun={() => {
-        void flow.run();
-      }}
-    />
+    <>
+      <Upload
+        pack={flow.pack}
+        lang={flow.lang}
+        sample={flow.sample}
+        form={flow.form}
+        onForm={flow.setForm}
+        files={flow.files}
+        onFile={(slot, file, prepared) => {
+          void flow.onFile(slot, file, prepared);
+        }}
+        slotStates={flow.reader.slotStates}
+        retrying={flow.reader.retrying}
+        onRetry={(slot) => {
+          void flow.reader.retry(slot);
+        }}
+        error={flow.error}
+        formErrors={flow.formErrors}
+        validating={flow.validating}
+        consent={flow.consent}
+        onConsent={flow.setConsent}
+        liveAvailable={flow.liveAvailable}
+        onBack={() => {
+          flow.go('scheme');
+        }}
+        onRun={() => {
+          void flow.run();
+        }}
+      />
+      {flow.covering && (
+        <RedactDialog
+          file={flow.covering.file}
+          onDone={flow.endCover}
+          onCancel={() => {
+            flow.endCover(undefined);
+          }}
+        />
+      )}
+    </>
   );
 }
 

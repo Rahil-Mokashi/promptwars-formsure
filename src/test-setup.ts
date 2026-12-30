@@ -38,6 +38,9 @@ Object.defineProperty(globalThis, 'createImageBitmap', {
 HTMLCanvasElement.prototype.getContext = (() => ({
   drawImage: () => undefined,
   fillRect: () => undefined,
+  getImageData: (_x: number, _y: number, width: number, height: number) => ({
+    data: new Uint8ClampedArray(width * height * 4),
+  }),
 })) as unknown as HTMLCanvasElement['getContext'];
 HTMLCanvasElement.prototype.toBlob = function (callback: BlobCallback, type?: string) {
   callback(new Blob([imageHeader(type ?? 'image/png')], { type }));

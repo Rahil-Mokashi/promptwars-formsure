@@ -1,5 +1,6 @@
 import { NAME_MAX_LENGTH } from '../../core/constants';
 import type { ApplicationForm } from '../../core/types';
+import { useText } from '../../hooks/useText';
 import type { FormErrors } from '../../hooks/useFlow';
 
 /** `2006-03-14` becomes `14/03/2006`. */
@@ -16,14 +17,15 @@ export interface FormPanelProps {
 
 /** "As entered on MahaDBT": the name and date of birth every document is compared with. */
 export function FormPanel({ form, errors, readOnly, onForm }: FormPanelProps) {
+  const t = useText().upload;
   return (
     <section className="card panel" aria-labelledby="as-entered">
       <p className="ptitle" id="as-entered">
-        As entered on MahaDBT
+        {t.entered}
       </p>
-      <p className="pdesc">FormSure compares these with every document.</p>
+      <p className="pdesc">{t.enteredIntro}</p>
       <div className="field">
-        <label htmlFor="nm">Full name</label>
+        <label htmlFor="nm">{t.fullName}</label>
         <input
           id="nm"
           value={form.fullName}
@@ -43,7 +45,7 @@ export function FormPanel({ form, errors, readOnly, onForm }: FormPanelProps) {
         )}
       </div>
       <div className="field">
-        <label htmlFor="dob">Date of birth</label>
+        <label htmlFor="dob">{t.dateOfBirth}</label>
         {readOnly ? (
           <input id="dob" value={dayMonthYear(form.dateOfBirth)} readOnly />
         ) : (
@@ -65,7 +67,7 @@ export function FormPanel({ form, errors, readOnly, onForm }: FormPanelProps) {
         )}
       </div>
       <div className="field">
-        <label htmlFor="cg">Category</label>
+        <label htmlFor="cg">{t.category}</label>
         <input id="cg" value={form.category} readOnly />
       </div>
     </section>

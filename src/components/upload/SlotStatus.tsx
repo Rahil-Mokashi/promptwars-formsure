@@ -1,4 +1,5 @@
 import type { SlotReadState } from '../../core/types';
+import { useText } from '../../hooks/useText';
 import { Tick } from '../icons';
 
 /** Props of {@link SlotStatus}. */
@@ -14,6 +15,7 @@ export interface SlotStatusProps {
 
 /** What is going on with a slot's file: a status line, a "Retry this file" button after a failure, or "Uploaded". */
 export function SlotStatus({ state, hasFile, retrying, reduce, onRetry }: SlotStatusProps) {
+  const t = useText().upload;
   if (state) {
     return (
       <>
@@ -22,7 +24,7 @@ export function SlotStatus({ state, hasFile, retrying, reduce, onRetry }: SlotSt
         </p>
         {state.status === 'failed' && (
           <button className="btn btn-ghost btn-sm" onClick={onRetry} disabled={retrying}>
-            Retry this file
+            {t.retry}
           </button>
         )}
       </>
@@ -32,7 +34,7 @@ export function SlotStatus({ state, hasFile, retrying, reduce, onRetry }: SlotSt
   return (
     <span className="ok">
       <Tick reduce={reduce} />
-      Uploaded
+      {t.uploaded}
     </span>
   );
 }

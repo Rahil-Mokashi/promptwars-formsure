@@ -13,7 +13,7 @@ import { isLiveReadingAvailable } from '../services/firebase';
 import { flowReducer, initialFlowState, type FlowAction, type FormErrors, type Screen } from './flowReducer';
 import { useAuditRun } from './useAuditRun';
 import { useDocumentReader, type DocumentReader } from './useDocumentReader';
-import { useFileIntake } from './useFileIntake';
+import { useFileIntake, type PendingCover } from './useFileIntake';
 
 export { type FormErrors, type Screen } from './flowReducer';
 
@@ -50,6 +50,10 @@ export interface Flow {
   trySample: () => void;
   start: () => void;
   onFile: (slotId: SlotId, file: File | undefined, prepared?: boolean) => Promise<void>;
+  /** An Aadhaar image whose number still has to be covered, or null. */
+  covering: PendingCover | null;
+  /** Keeps the covered file, or drops the pending image when called with undefined. */
+  endCover: (file: File | undefined) => void;
   run: () => Promise<void>;
   recheck: () => void;
   restart: () => void;
@@ -120,10 +124,14 @@ export function useFlow(): Flow {
   const slotOrder = useMemo(() => pack.slots.map((s) => s.id), [pack]);
   const reader = useDocumentReader(files, slotOrder);
   const { cancel, reset, invalidate, readAll } = reader;
-  const { onFile, validating } = useFileIntake(files, invalidate, dispatch);
+  const { onFile, validating, covering, endCover } = useFileIntake(files, invalidate, dispatch);
   const { run, supersede } = useAuditRun({ sample, consent, form, pack, readAll, dispatch });
   const setters = useSetters(dispatch, reset);
-  usePageEffects(state.lang, files, reset, dispatch);
+  const forget = useCallback(() => {
+    reset();
+    endCover(undefined);
+  }, [reset, endCover]);
+  usePageEffects(state.lang, files, forget, dispatch);
 
   const go = useCallback(
     (screen: Screen) => {
@@ -148,24 +156,17 @@ export function useFlow(): Flow {
 
   return {
     ...setters,
-    screen: state.screen,
-    lang: state.lang,
+    ...state,
     pack,
     packs,
-    sample,
-    form,
-    files,
-    error: state.error,
-    formErrors: state.formErrors,
     validating,
-    consent,
     liveAvailable,
-    report: state.report,
-    runId: state.runId,
     docs: sample ? sample.errorDocuments : reader.docs,
     reader,
     go,
     onFile,
+    covering,
+    endCover,
     run,
     recheck,
     restart,

@@ -48,7 +48,7 @@ describe('consent before live reading', () => {
     const box = screen.getByRole('checkbox', {
       name: 'Your documents are sent to Google Gemini via Firebase only to read them. Nothing is stored.',
     });
-    expect(box).toHaveAccessibleDescription(/whole scan is sent, including your Aadhaar number and QR code/);
+    expect(box).toHaveAccessibleDescription(/Everything visible in a file is sent, except what you cover/);
     expect(box).not.toBeChecked();
     expect(screen.getByRole('button', { name: /run formsure check/i })).toBeDisabled();
     await user.click(box);

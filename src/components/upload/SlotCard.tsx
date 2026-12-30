@@ -2,6 +2,7 @@ import { m } from 'framer-motion';
 import { slotNames } from '../../core/slotNames';
 import type { Lang, SlotDef, SlotReadState } from '../../core/types';
 import { useReduce } from '../../hooks/useMotion';
+import { useText } from '../../hooks/useText';
 import { FileIcon } from '../icons';
 import { fadeUp } from '../motionProps';
 import { shownFile, type ShownFile } from './slotFile';
@@ -31,11 +32,12 @@ export interface SlotCardProps {
 }
 
 /** The keyboard-operable file input, shown as a button. */
-function FilePicker({ slot, hasFile, onFile }: { slot: SlotDef; hasFile: boolean; onFile: SlotCardProps['onFile'] }) {
+function FilePicker({ name, hasFile, onFile }: { name: string; hasFile: boolean; onFile: SlotCardProps['onFile'] }) {
+  const t = useText().upload;
   return (
     <label className="btn btn-ghost btn-sm">
-      {hasFile ? 'Replace file' : 'Choose file'}
-      <span className="sr-only"> for {slot.label.en}</span>
+      {hasFile ? t.replace : t.choose}
+      <span className="sr-only"> {t.forSlot(name)}</span>
       <input
         className="sr-only"
         type="file"
@@ -48,9 +50,17 @@ function FilePicker({ slot, hasFile, onFile }: { slot: SlotDef; hasFile: boolean
   );
 }
 
+/** How the Aadhaar number stays private in this slot: covered on an image, or not possible for a PDF. */
+function AadhaarHint({ file }: { file: File | undefined }) {
+  const t = useText().redact;
+  if (file && file.type !== 'application/pdf') return null;
+  return <p className="slotnote">{file ? t.pdf : t.slotHint}</p>;
+}
+
 /** One document slot: its name, the file chosen, reading state, and the file input (not in sample mode). */
 export function SlotCard(props: SlotCardProps) {
   const { slot, index, lang, file, sampleFile, state, retrying, onFile, onRetry } = props;
+  const t = useText().upload;
   const reduce = useReduce();
   const n = slotNames(slot, lang);
   const shown = shownFile(sampleFile, file);
@@ -69,11 +79,12 @@ export function SlotCard(props: SlotCardProps) {
         </div>
       </div>
       <div className="file">
-        <span className="mono">{shown?.name ?? 'No file chosen'}</span>
+        <span className="mono">{shown?.name ?? t.noFile}</span>
         <span>{shown?.size}</span>
       </div>
       <SlotStatus state={state} hasFile={shown !== null} retrying={retrying} reduce={reduce} onRetry={onRetry} />
-      {sampleFile === undefined && <FilePicker slot={slot} hasFile={file !== undefined} onFile={onFile} />}
+      {sampleFile === undefined && <FilePicker name={n.name} hasFile={file !== undefined} onFile={onFile} />}
+      {sampleFile === undefined && slot.id === 'aadhaar' && <AadhaarHint file={file} />}
       {sampleFile === undefined && <SlotTools file={file} canMerge={props.canMerge} onUse={onFile} />}
     </m.div>
   );

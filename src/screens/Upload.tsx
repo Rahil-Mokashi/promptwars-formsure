@@ -4,6 +4,7 @@ import { SlotGrid } from '../components/upload/SlotGrid';
 import { canRunCheck } from '../components/upload/uploadState';
 import { UploadNotices } from '../components/upload/UploadNotices';
 import type { ApplicationForm, Lang, SampleResponse, SchemePack, SlotId, SlotReadState } from '../core/types';
+import { useText } from '../hooks/useText';
 import type { FormErrors } from '../hooks/useFlow';
 
 /** Props of {@link Upload}. */
@@ -38,6 +39,7 @@ export interface UploadProps {
 /** Third screen: one file per slot, the form details, and the button that starts the check. */
 export function Upload(props: UploadProps) {
   const { pack, lang, sample, form, files, slotStates, retrying, formErrors } = props;
+  const t = useText().upload;
   const canRun = canRunCheck({
     validating: props.validating,
     isSample: sample !== null,
@@ -49,10 +51,10 @@ export function Upload(props: UploadProps) {
 
   return (
     <main className="wrap page" id="main" tabIndex={-1}>
-      <h1 className="h2">Upload your documents</h1>
+      <h1 className="h2">{t.title}</h1>
       <p className="sub">
-        One file per slot, exactly as you will upload it on MahaDBT.
-        {sample && ' Sample applicant: Aarav Patil.'}
+        {t.intro}
+        {sample && ` ${t.sample}`}
       </p>
       <div className="grid2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' }}>
         <SlotGrid
@@ -76,10 +78,10 @@ export function Upload(props: UploadProps) {
       />
       <div className="actions">
         <button className="btn btn-ghost" onClick={props.onBack}>
-          Back
+          {t.back}
         </button>
         <button className="btn btn-primary" onClick={props.onRun} disabled={!canRun}>
-          Run FormSure check
+          {t.run}
           <ArrowIcon />
         </button>
       </div>

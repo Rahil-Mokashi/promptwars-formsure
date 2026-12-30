@@ -49,6 +49,7 @@ describe('upload validation in the browser', () => {
     await user.upload(screen.getByLabelText(/Aadhaar card/), new File(['x'], 'bad.gif', { type: 'image/gif' }));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     await user.upload(screen.getByLabelText(/Aadhaar card/), pngFile('aadhaar.png'));
+    await user.click(await screen.findByRole('button', { name: 'The number and QR are already hidden' }));
     expect(await screen.findByText('aadhaar.png')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByText('Uploaded')).toBeInTheDocument();
